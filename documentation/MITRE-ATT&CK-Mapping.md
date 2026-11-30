@@ -234,3 +234,20 @@
 ### Defense Evasion
 - **T1574.002 - DLL Side-Loading**: Wazuh 101528 (WinDirStat.exe loading trojanized uxtheme.dll from non-system path)
 - **T1036.005 - Match Legitimate Name or Location**: Wazuh 101529 (execution from C:\ProgramData\WinDir\ masquerade directory), SID 2000553 (google.com.hospitalinstallation.com visual-obfuscation subdomain)
+
+---
+
+## November 2026 Additions — Danfoss AK-SM 800A Refrigeration Sabotage (Shahid Kaveh / CERTFR-2026-CTI-009)
+
+### Initial Access / Lateral Movement (ICS)
+- **T0859 - Valid Accounts (ICS)**: SID 2000576 (StoreView xml.cgi `getauth` code-of-the-day authentication bypass, CVE-2025-41450)
+- **T0846 - Remote System Discovery (ICS)**: SID 2000579 (SVB5.ver controller version fingerprinting, honeypot-observed Oct 25-27 recon wave)
+
+### Collection / Recon (ICS)
+- **T0842 - Network Sniffing / Information Gathering (ICS)**: SID 2000577 (read_date_time poll used to derive the date/time-based bypass code)
+
+### Persistence (ICS)
+- **T0889 - Modify Program (ICS)**: SID 2000578 (load_nginx_headers attacker-supplied headers.conf upload to the controller's web stack)
+
+### Impact context (no dedicated SID - sabotage uses legitimate controller functions)
+- **T0831 - Manipulation of Control**: defrost-schedule/setpoint manipulation after access; detection rests on the access-path rules above because the manipulation itself is indistinguishable from operator traffic.

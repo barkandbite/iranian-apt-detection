@@ -1,6 +1,6 @@
 # Iranian APT Detection Rules
 
-[![Version](https://img.shields.io/badge/version-4.0.25-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-4.0.26-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![MITRE ATT&CK](https://img.shields.io/badge/MITRE%20ATT%26CK-v15-orange.svg)](documentation/MITRE-ATT&CK-Mapping.md)
 
@@ -16,8 +16,9 @@ Three concurrent Iranian campaigns targeting U.S. healthcare disclosed March 24:
 - **Pay2Key v3** (IRGC) hit unnamed U.S. healthcare org with **ChaCha20 + Curve25519** ransomware. Fake Avast AV bypass. **I2P C2** (not Tor). Purely destructive — no ransom demand.
 - **MuddyWater** exploiting **CVE-2025-59287** (Windows WSUS Deserialization RCE, CVSS 9.8) to pre-position on healthcare networks.
 
-## Recent Threats (v4.0.25)
+## Recent Threats (v4.0.26)
 
+- **NEW (v4.0.26)**: **Shahid Kaveh Danfoss AK-SM 800A refrigeration sabotage** (SID 2000576-2000579) — Europe-wide supermarket cold-chain sabotage Oct-Nov 2026 (~700 French stores 11-12 Oct; BE/LU/SE/IE/NL/EE/PT/RO/DE/FI/CH/IT follow-ons; French blood-service cold storage). CERT-FR CERTFR-2026-CTI-009 attributes the French wave to the IRGC-linked Shahid Kaveh cluster. CVE-2025-41450 + CVE-2023-25914/25915 added to CISA KEV 2026-11-25 (Claroty Team82). Rules: StoreView `/xml.cgi` `getauth` code-of-the-day auth bypass, `read_date_time` derivation recon, `load_nginx_headers` persistence upload, `SVB5.ver` fingerprint recon. **priority:1 ICS/OT — enable only on controller-adjacent segments.** No Wazuh parity possible (embedded controller).
 - **NEW (v4.0.25)**: **MuddyWater RustyWater behavioral rules** (SID 2000573-2000575) — complements the v4.0.21 IOC-anchored coverage (SID 2000534-2000537) with signatures that survive C2 rotation: `POST /rw/beacon` + `reqwest/` UA + Base64 body, `GET /rw/task` + `X-Rw-Id` header, `POST /rw/upload` + gzip + `reqwest/` UA. 5 new Wazuh host rules (101540-101544) in new `0924` file cover agent-binary drop patterns, Windows service persistence, and Templates-dir state artifacts.
 
 ## Recent Threats (v4.0.24)
@@ -319,4 +320,4 @@ These rules are provided as-is for defensive purposes. Users are responsible for
 
 ---
 
-**Last Updated**: August 14, 2026 | **Version**: 4.0.24 | **Maintainer**: Bark&Bite Security Intelligence
+**Last Updated**: November 30, 2026 | **Version**: 4.0.26 | **Maintainer**: Bark&Bite Security Intelligence

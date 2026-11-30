@@ -5,6 +5,40 @@ All notable changes to the Iranian APT Detection Rules project will be documente
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.26] - 2026-11-30
+
+### Added — Danfoss AK-SM 800A refrigeration-controller sabotage rules (SID 2000576–2000579)
+
+Europe-wide supermarket cold-chain sabotage wave, October–November 2026:
+~700 French stores hit 11–12 October, with follow-on incidents across
+BE/LU/SE/IE/NL/EE/PT/RO/DE/FI/CH/IT, attempted intrusions at UK meat
+processors, and French blood-service cold storage. CERT-FR
+(CERTFR-2026-CTI-009) attributes the French wave to the IRGC-linked
+**Shahid Kaveh** cluster. CISA added CVE-2025-41450, CVE-2023-25914 and
+CVE-2023-25915 to KEV on 2026-11-25 following Claroty Team82's "Freeze the
+Controller, Defrost the Food" research.
+
+- **SID 2000576** — StoreView `/xml.cgi` `getauth` **code-of-the-day auth
+  bypass** attempt from external sources (CVE-2025-41450). The hidden
+  check accepts a password derived from the device date/time.
+- **SID 2000577** — `/xml.cgi` `read_date_time` recon used to derive the
+  code-of-the-day before the bypass.
+- **SID 2000578** — `/xml.cgi` `load_nginx_headers` persistence upload
+  (attacker-supplied `headers.conf`).
+- **SID 2000579** — `SVB5.ver` version-fingerprint fetch, matching the
+  honeypot-observed recon wave of 25–27 October (DomainTools).
+
+All four are **priority:1 ICS/OT rules** — enable ONLY on segments adjacent
+to refrigeration/building controllers; any external access to the StoreView
+management interface is hostile. Attribution caveats are documented in the
+rule-file comment block: NoName057(16)/Z-Pentest also claimed credit
+(assessed propaganda), and DomainTools assesses most incidents used exposed
+default-credential controllers rather than CVE exploitation — the rules
+detect the access pattern either way.
+
+No Wazuh parity rules: the AK-SM 800A is an embedded controller that cannot
+run a Wazuh agent; detection is network-side only.
+
 ## [4.0.25] - 2026-08-20
 
 ### Added — MuddyWater RustyWater behavioral rules (SID 2000573–2000575)
