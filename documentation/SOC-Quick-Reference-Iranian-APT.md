@@ -181,6 +181,26 @@ Count alerts by signature:
 grep "Iranian APT" /var/log/suricata/fast.log | cut -d'"' -f2 | sort | uniq -c
 ```
 
+## Danfoss AK-SM 800A Refrigeration Controllers (Nov 2026 — Shahid Kaveh)
+
+**Context:** Europe-wide supermarket cold-chain sabotage, Oct–Nov 2026.
+CERT-FR attributes the French wave (~700 stores, 11–12 Oct) to IRGC-linked
+Shahid Kaveh. CVE-2025-41450 / CVE-2023-25914 / CVE-2023-25915 in CISA KEV
+since 2026-11-25.
+
+**Watch for (SIDs 2000576–2000579):**
+- Any EXTERNAL access to a controller's `/xml.cgi` StoreView interface
+- `getauth` requests carrying a date/time-derived code (code-of-the-day bypass)
+- `read_date_time` polls from unknown sources (bypass-code derivation)
+- `load_nginx_headers` uploads (persistence via attacker headers.conf)
+- `SVB5.ver` fetches (version fingerprinting; Python `requests` clients observed)
+
+**Immediate actions:**
+1. Inventory internet-exposed AK-SM 800A/800A-series controllers (~2,700 exposed per Censys)
+2. Change default credentials — most incidents used default creds, not CVEs
+3. Firmware R4.3.1+ ; put controllers behind VPN, never directly internet-facing
+4. Review defrost schedules and temperature setpoints for unauthorized changes
+
 ## Quick Wins
 
 1. **Patch these NOW**: Check Point, Palo Alto, Citrix, F5, Ivanti devices, Exchange servers

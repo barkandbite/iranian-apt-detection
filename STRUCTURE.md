@@ -28,7 +28,7 @@ iranian-apt-detection/
 │   └── README.md                                     # Configuration guide
 │
 ├── suricata/
-│   ├── iranian-apt-detection.rules                  # Consolidated Suricata IDS signatures (v4.0.24, 449 rules)
+│   ├── iranian-apt-detection.rules                  # Consolidated Suricata IDS signatures (v4.0.26, 456 rules)
 │   └── README.md                                     # Suricata deployment guide
 │
 ├── documentation/
@@ -109,6 +109,7 @@ iranian-apt-detection/
 - **2000194-2000230**: MuddyViper, WezRat, UNC1549, Handala, Sicarii, IOCONTROL
 - **2000231-2000359**: March 2026 expansion (healthcare, correlation, IOCs)
 - **2000360-2000456**: ICS/PCOM, TAMECAT, Infy blockchain, FortiOS/Ivanti chains
+- **2000576-2000579**: Danfoss AK-SM 800A refrigeration sabotage (Shahid Kaveh, Nov 2026)
 - **2000457-2000461**: CRESCENTHARVEST RAT (APT35/Charming Kitten)
 - **2000462-2000466**: Boggy Serpens/BlackBeard + Nuso backdoor
 - **2000467**: Infy Tonnerre replacement C2
