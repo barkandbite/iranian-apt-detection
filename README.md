@@ -16,6 +16,10 @@ Three concurrent Iranian campaigns targeting U.S. healthcare disclosed March 24:
 - **Pay2Key v3** (IRGC) hit unnamed U.S. healthcare org with **ChaCha20 + Curve25519** ransomware. Fake Avast AV bypass. **I2P C2** (not Tor). Purely destructive — no ransom demand.
 - **MuddyWater** exploiting **CVE-2025-59287** (Windows WSUS Deserialization RCE, CVSS 9.8) to pre-position on healthcare networks.
 
+## Recent Threats (v4.0.26)
+
+- **NEW (v4.0.26)**: **CyberAv3ngers / Shahid Kaveh Danfoss AK-SM 800A refrigeration ICS exploitation** (SID 2000576-2000580) — CISA KEV 2026-11-25 (CVE-2023-25914/25915, CVE-2025-41450) plus proactive coverage of unpatched CVE-2026-129713. French attribution of the Oct 2026 European supermarket attacks to Shahid Kaveh (IRGC). Device-exposure xbit (`iranian.aksm.device`) gates traversal/command-injection/report-recon/CGI-overflow stages. **OT-adjacent segments only.**
+
 ## Recent Threats (v4.0.25)
 
 - **NEW (v4.0.25)**: **MuddyWater RustyWater behavioral rules** (SID 2000573-2000575) — complements the v4.0.21 IOC-anchored coverage (SID 2000534-2000537) with signatures that survive C2 rotation: `POST /rw/beacon` + `reqwest/` UA + Base64 body, `GET /rw/task` + `X-Rw-Id` header, `POST /rw/upload` + gzip + `reqwest/` UA. 5 new Wazuh host rules (101540-101544) in new `0924` file cover agent-binary drop patterns, Windows service persistence, and Templates-dir state artifacts.

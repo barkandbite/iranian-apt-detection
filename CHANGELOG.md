@@ -5,6 +5,43 @@ All notable changes to the Iranian APT Detection Rules project will be documente
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.26] - 2026-12-02
+
+### Added — CyberAv3ngers / Shahid Kaveh: Danfoss AK-SM 800A refrigeration ICS exploitation (SID 2000576–2000580)
+
+CISA added three Danfoss AK-SM 800A flaws to the KEV catalog on 2026-11-25
+(CVE-2023-25914 path traversal, CVE-2023-25915 command execution,
+CVE-2025-41450 auth-bypass report disclosure — Danfoss DSA-2023-08-01).
+French authorities attribute the October 2026 European supermarket
+refrigeration attacks to **Shahid Kaveh** (Cyber Av3ngers / Cyber Isnaad
+Front, IRGC-affiliated), making this Iranian-attributed ICS activity.
+A fourth, still-unpatched flaw (CVE-2026-129713, unauthenticated CGI
+stack-buffer overflow through 5.4.0, fix expected in 5.5.x) is covered
+proactively.
+
+- **SID 2000576** — AK-SM 800A web UI served to an external client
+  (response-body device banner). Evidence of internet exposure; arms the
+  `iranian.aksm.device` xbit (24h) that gates the exploit-stage rules.
+- **SID 2000577** — XML-interface path traversal (CVE-2023-25914): POST with
+  repeated `../` / `..%2f` sequences to a flagged AK-SM host.
+- **SID 2000578** — Command injection attempt (CVE-2023-25915): POST with
+  shell metacharacters (raw or URL-encoded) to a flagged AK-SM host.
+- **SID 2000579** — Unauthenticated report recon (CVE-2025-41450): external
+  GET for report-generation resources on a flagged AK-SM host.
+- **SID 2000580** — Oversized (≥1KB) POST to a CGI endpoint on a flagged
+  AK-SM host (CVE-2026-129713 overflow attempt). priority:1.
+
+**ICS/OT deployment note:** enable SIDs 2000576–2000580 only on OT-adjacent
+segments. AK-SM 800A devices manage supermarket refrigeration — false
+positives are cheap, but a missed intrusion can spoil cold chains. No Wazuh
+host-side parity is possible: the AK-SM is a closed embedded device with no
+agent support; network detection is the only coverage.
+
+### Changed
+
+- `suricata/README.md` inventory corrected: v4.0.25 had left the SID range
+  and rule count stale (449/2000572 → now 457/2000580).
+
 ## [4.0.25] - 2026-08-20
 
 ### Added — MuddyWater RustyWater behavioral rules (SID 2000573–2000575)
