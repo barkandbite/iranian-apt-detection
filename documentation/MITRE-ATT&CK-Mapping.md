@@ -234,3 +234,17 @@
 ### Defense Evasion
 - **T1574.002 - DLL Side-Loading**: Wazuh 101528 (WinDirStat.exe loading trojanized uxtheme.dll from non-system path)
 - **T1036.005 - Match Legitimate Name or Location**: Wazuh 101529 (execution from C:\ProgramData\WinDir\ masquerade directory), SID 2000553 (google.com.hospitalinstallation.com visual-obfuscation subdomain)
+---
+
+## December 2026 Additions — CyberAv3ngers / Shahid Kaveh Danfoss AK-SM 800A Exploitation (CISA KEV 2026-11-25)
+
+### Initial Access (ICS)
+- **T0883 - Internet Accessible Device**: SID 2000576 (AK-SM 800A web UI served to an external client; arms `iranian.aksm.device` xbit)
+- **T1190 - Exploit Public-Facing Application**: SIDs 2000577 (CVE-2023-25914 XML-interface path traversal), 2000578 (CVE-2023-25915 command injection), 2000580 (CVE-2026-129713 unauthenticated CGI buffer overflow, unpatched through 5.4.0)
+
+### Reconnaissance
+- **T1592 - Gather Victim Host Information**: SID 2000579 (CVE-2025-41450 unauthenticated report generation exposing internal IPs, usernames, store names)
+
+### Notes
+- No Wazuh host-side parity possible: AK-SM 800A is a closed embedded device without agent support. Network detection is the only coverage.
+- French authorities attribute the October 2026 European supermarket refrigeration attacks to Shahid Kaveh (Cyber Av3ngers / Cyber Isnaad Front, IRGC-affiliated).

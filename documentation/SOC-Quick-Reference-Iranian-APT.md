@@ -45,6 +45,20 @@ web27[.]info
 - **Registry**: Run keys for `VLC` or `WingetUI` pointing to non-standard paths
 - **Lure**: Fake Webex installer from `meetingapp[.]site/webexdownload`
 
+### Danfoss AK-SM 800A / Shahid Kaveh (December 2026) — Key Indicators
+```
+# Any external HTTP reaching an AK-SM 800A refrigeration controller is hostile.
+# SIDs 2000576-2000580. The device must never be internet-exposed.
+Response body:  "AK-SM 800A"  served to a non-RFC1918 client  -> device exposed (2000576)
+POST body:      repeated ../ or ..%2f               -> CVE-2023-25914 traversal (2000577)
+POST body:      ; | ` $( or %3b %7c %60 %24%28      -> CVE-2023-25915 cmd injection (2000578)
+GET uri:        report resources, unauthenticated   -> CVE-2025-41450 recon (2000579)
+POST >=1KB to *.cgi                                 -> CVE-2026-129713 overflow (2000580)
+```
+Response: isolate the controller from the internet immediately, check refrigeration
+setpoints/alarms for tampering, and review store-manager audit logs. Attribution:
+Shahid Kaveh / Cyber Av3ngers (IRGC) — October 2026 European supermarket attacks.
+
 ## Investigation Checklist
 
 ### When Alert Triggers:
