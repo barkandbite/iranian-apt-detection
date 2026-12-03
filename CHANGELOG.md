@@ -5,6 +5,80 @@ All notable changes to the Iranian APT Detection Rules project will be documente
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.26] - 2026-12-03
+
+### Added — December 2026 Iranian APT coverage (SID 2000576–2000590)
+
+First update since the August 2026 RustyWater release, closing a 3.5-month
+intel gap (2026-08-20 → 2026-12-03). Fifteen new Suricata rules and nine new
+Wazuh host rules across three Iran-nexus campaigns. All indicators originated
+in public reporting (Check Point, NCSC/FBI/AIVD, Group-IB, Semperis), so this
+public release carries the full detail.
+
+**Volant Manticore (SID 2000576–2000583)** — Check Point Research, 2026-11-24.
+New Iran-nexus cluster assessed as ex-MuddyWater (MOIS) operators; Cyprus
+telecom/airline/government and Saudi healthcare targeting.
+- **2000576** — Homa stage-3 JS backdoor: `POST /X{5-char key}` gated on the
+  default `WinHttp.WinHttpRequest.5.1` COM User-Agent (server-validated).
+- **2000577** — Homa initial check-in: request body literally `hi(){key}`.
+- **2000578** — Homa payload fetch: `GET /H{32 alphanumerics}` (MuddyC2Go URI
+  convention reuse — pairs with existing MuddyWater rules).
+- **2000579** — VBA backdoor base64 URI endpoints `/c2lnbnVw` (signup),
+  `/dXBkYXRl` (update), `/cmVzdWx0` (result).
+- **2000580** — VBA backdoor fragmented download channel `/Claws?fragment=N`.
+- **2000581** — Volant Manticore C2/staging IP set (18 IPs).
+- **2000582** — Volant Manticore C2 + phishing domain set.
+- **2000583** — KuboShell Pinata IPFS C2 channel (thresholded; tuning note for
+  web3/IPFS development environments).
+
+**HEAVYGRAM / CHOSEN BRICK (SID 2000584–2000586)** — joint NCSC/FBI/AIVD
+advisory 2026-09-15 (FBI FLASH 260915); Group-IB 2026-09-17 ties the operation
+to the Handala Hack persona (Void Manticore / Storm-0842). MOIS surveillance
+of Iranian dissidents and journalists in the UK/US/NL.
+- **2000584** — Telegram-bot victim check-in: `sendMessage` with
+  `chat_id=-100…` and `<hostname> is online` text.
+- **2000585** — Vultr object-storage `PUT` exfil (`*.vultrobjects.com`).
+- **2000586** — Telegram `sendPhoto` screenshot stream (rate-based, 10/60s).
+
+**Prince of Persia / Infy — Tornado resurgence (SID 2000587–2000590)** —
+Semperis 2026-10-22. Dormant Mar–May 2026, new C2 infrastructure stood up
+through Sept 1 2026 (first US-hosted C2 since 2016). Complements existing
+`.privatedns.org` (SID 2000168) and `hbmc.net` (SID 2000490) rules.
+- **2000587** — Versioned ddnsking C2 subdomain `[ft]\d{2}.ddnsking.com`.
+- **2000588** — Tornado/Tonnerre C2 registration `POST /fdir.php`.
+- **2000589** — In-window second-stage C2 IP set (Cloudflare-fronted IP
+  deliberately excluded to avoid false positives).
+- **2000590** — Foudre v34+ DGA: 8-char alpha label on `.space` TLD
+  (sibling of the existing `.site` / `.ix.tc` DGA rules).
+
+### Added — Wazuh host-side parity rules (101545–101553)
+
+New file `wazuh-rules/0925-iranian-apt-december2026-host-indicators.xml`:
+
+- **101545–101549** — HEAVYGRAM: Run-key values `SMQDService`/`winappx`; the
+  `C:\Windows \SysWOW64` trailing-space masquerade directory; Defender
+  exclusion command line for the install paths; process execution from the
+  install directories; component binaries
+  (`Telegram_Authenticator`/`RuntimeSSH`/`MicDriver`/`Winappx`/`MsCache`).
+- **101550–101553** — Volant Manticore: Word `AccessVBOM` registry enable;
+  `Install-Remotely.ps1` RMM-deploy command line; MAC-address-named victim
+  files under `C:\Users\Public`; `UiAutomation.txt`/`outputt2.txt` output files.
+
+### Backport direction
+
+Originated in the private `barkbite-suricata-by-country` repo during the
+2026-12-03 maintenance session; backported here per the standing rule that both
+repos stay in sync on Iran content. SID/rule-ID allocation matches the private
+repo — Iran SID parity verified (both repos at 467 Suricata rules,
+SIDs 1000039–2000590; Wazuh IDs 100900–101553).
+
+### Validation
+
+- `suricata -T` on `suricata/iranian-apt-detection.rules`: OK, 467 rules load
+- `xmllint --noout wazuh-rules/*.xml`: all 16 XML files pass
+- Wazuh rule ID `100900–101553`: 303 rules, zero duplicates
+- Suricata SID parity vs `bb-iran-suricata.rules`: **identical**
+
 ## [4.0.25] - 2026-08-20
 
 ### Added — MuddyWater RustyWater behavioral rules (SID 2000573–2000575)

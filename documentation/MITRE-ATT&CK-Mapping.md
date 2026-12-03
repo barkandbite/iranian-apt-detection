@@ -234,3 +234,42 @@
 ### Defense Evasion
 - **T1574.002 - DLL Side-Loading**: Wazuh 101528 (WinDirStat.exe loading trojanized uxtheme.dll from non-system path)
 - **T1036.005 - Match Legitimate Name or Location**: Wazuh 101529 (execution from C:\ProgramData\WinDir\ masquerade directory), SID 2000553 (google.com.hospitalinstallation.com visual-obfuscation subdomain)
+
+---
+
+## December 2026 Additions — Volant Manticore, HEAVYGRAM, Infy Tornado
+
+### Volant Manticore (Check Point Research, 2026-11-24)
+
+#### Command and Control
+- **T1071.001 - Web Protocols**: SIDs 2000576-2000578 (Homa framework `/X{key}` beacon, `hi(){key}` check-in, `H{32}` payload fetch, all gated on default `WinHttp.WinHttpRequest.5.1` COM UA), SID 2000579 (VBA backdoor base64 URI endpoints `/c2lnbnVw` `/dXBkYXRl` `/cmVzdWx0`)
+- **T1102 - Web Service**: SID 2000583 (KuboShell Pinata IPFS C2 channel)
+- **T1105 - Ingress Tool Transfer**: SID 2000578 (Homa `H`-prefixed payload fetch), SID 2000580 (VBA backdoor `/Claws?fragment=` download)
+- **T1071 - Application Layer Protocol**: SID 2000581 (C2/staging IP set), SID 2000582 (C2/phishing domain set)
+
+#### Execution / Persistence
+- **T1204.002 - Malicious File**: Wazuh 101550 (Word AccessVBOM enable), 101548 (process from install dir)
+- **T1112 - Modify Registry**: Wazuh 101550 (AccessVBOM registry write)
+- **T1219 - Remote Access Software**: Wazuh 101551 (Install-Remotely.ps1 RMM deployment — NetLock/N-able/MeshCentral)
+- **T1059.001 - PowerShell**: Wazuh 101551 (ExecutionPolicy bypass)
+- **T1074.001 - Local Data Staging**: Wazuh 101552-101553 (MAC-named Public files, UiAutomation/outputt2 output files)
+
+### HEAVYGRAM / CHOSEN BRICK (NCSC/FBI/AIVD advisory 2026-09-15; Group-IB)
+
+#### Command and Control / Exfiltration
+- **T1102.002 - Bidirectional Communication**: SID 2000584 (Telegram-bot `sendMessage` victim check-in)
+- **T1113 - Screen Capture**: SID 2000586 (Telegram `sendPhoto` screenshot stream)
+- **T1567.002 - Exfiltration to Cloud Storage**: SID 2000585 (Vultr object-storage PUT exfil)
+
+#### Persistence / Defense Evasion
+- **T1547.001 - Registry Run Keys**: Wazuh 101545 (SMQDService/winappx Run values)
+- **T1036.005 - Match Legitimate Name or Location**: Wazuh 101546 (`C:\Windows ` trailing-space masquerade), 101548 (install-dir execution)
+- **T1562.001 - Disable or Modify Tools**: Wazuh 101547 (Defender exclusion for install paths)
+- **T1105 - Ingress Tool Transfer**: Wazuh 101549 (component binary drops)
+
+### Prince of Persia / Infy — Tornado (Semperis, 2026-10-22)
+
+#### Command and Control
+- **T1568.002 - Domain Generation Algorithms**: SID 2000587 (versioned ddnsking subdomains), SID 2000590 (Foudre `.space` 8-char DGA)
+- **T1071.001 - Web Protocols**: SID 2000588 (`/fdir.php` C2 registration POST)
+- **T1071 - Application Layer Protocol**: SID 2000589 (in-window second-stage C2 IP set)

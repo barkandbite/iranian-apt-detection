@@ -2292,3 +2292,86 @@ alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT Mudd
 alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT MuddyWater RustyWater X-Rw-Id Task Poll 2026"; flow:to_server,established; http.method; content:"GET"; http.uri; content:"/rw/task"; fast_pattern; nocase; http.header_names; content:"X-Rw-Id"; nocase; threshold:type limit, track by_src, count 1, seconds 600; reference:url,rescana.com/post/rustywater-iranian-muddywater-apt; reference:url,attack.mitre.org/techniques/T1071/001/; classtype:command-and-control; sid:2000574; rev:1; metadata:policy max-detect-ips drop, created_at 2026_08_20, updated_at 2026_08_20;)
 
 alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT MuddyWater RustyWater Gzipped Exfil /rw/upload 2026"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/rw/upload"; fast_pattern; nocase; http.header; content:"Content-Encoding: gzip"; nocase; http.user_agent; content:"reqwest/"; nocase; threshold:type limit, track by_src, count 1, seconds 900; reference:url,rescana.com/post/rustywater-iranian-muddywater-apt; reference:url,attack.mitre.org/techniques/T1041/; classtype:trojan-activity; sid:2000575; rev:1; priority:1; metadata:policy max-detect-ips drop, created_at 2026_08_20, updated_at 2026_08_20;)
+
+# ==========================================================================
+# December 2026 maintenance - intel window 2026-08-20 -> 2026-12-03
+# ==========================================================================
+
+# --------------------------------------------------------------------------
+# Volant Manticore (new Iran-nexus cluster, assessed ex-MuddyWater / MOIS).
+# Check Point Research 2026-11-24: KuboShell (Pinata IPFS C2) + Homa
+# framework. Targets: Cyprus telecom/airline/government, Saudi healthcare.
+# Homa stage-3 reuses MuddyC2Go URI conventions.
+# --------------------------------------------------------------------------
+
+# Homa stage-3 JS backdoor beacon: POST /X{5-char key} with the default
+# WinHttp COM User-Agent (server validates this exact UA). 10-second loop.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT Volant Manticore Homa Backdoor /X Key Beacon WinHttpRequest UA 2026"; flow:to_server,established; http.method; content:"POST"; http.uri; pcre:"/^\/X[a-zA-Z0-9]{5}$/"; http.user_agent; content:"WinHttp.WinHttpRequest.5.1"; fast_pattern; threshold:type both, track by_src, count 3, seconds 300; reference:url,research.checkpoint.com/2026/volant-manticore-flying-under-the-radar/; reference:url,attack.mitre.org/techniques/T1071/001/; classtype:command-and-control; sid:2000576; rev:1; priority:1; metadata:policy max-detect-ips drop, created_at 2026_12_03, updated_at 2026_12_03;)
+
+# Homa initial check-in: request body is literally "hi(){key}".
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT Volant Manticore Homa Initial Check-In hi() Body 2026"; flow:to_server,established; http.method; content:"POST"; http.request_body; content:"hi()"; startswith; fast_pattern; http.user_agent; content:"WinHttp.WinHttpRequest.5.1"; reference:url,research.checkpoint.com/2026/volant-manticore-flying-under-the-radar/; reference:url,attack.mitre.org/techniques/T1071/001/; classtype:command-and-control; sid:2000577; rev:1; priority:1; metadata:policy max-detect-ips drop, created_at 2026_12_03, updated_at 2026_12_03;)
+
+# Homa payload-delivery URI: "H" + 32 alphanumerics (shared with MuddyC2Go).
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT Volant Manticore Homa MuddyC2Go-Style H-Prefixed Payload Fetch 2026"; flow:to_server,established; http.method; content:"GET"; http.uri; pcre:"/^\/H[a-zA-Z0-9]{32}$/"; http.user_agent; content:"WinHttp.WinHttpRequest.5.1"; fast_pattern; reference:url,research.checkpoint.com/2026/volant-manticore-flying-under-the-radar/; reference:url,attack.mitre.org/techniques/T1105/; classtype:trojan-activity; sid:2000578; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_03, updated_at 2026_12_03;)
+
+# VBA backdoor C2: base64 URI endpoints /c2lnbnVw (signup), /dXBkYXRl
+# (update), /cmVzdWx0 (result) on a bare-IP HTTP service (observed :25498).
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT Volant Manticore VBA Backdoor Base64 URI Endpoint 2026"; flow:to_server,established; http.uri; pcre:"/^\/(?:c2lnbnVw|dXBkYXRl|cmVzdWx0)$/"; reference:url,research.checkpoint.com/2026/volant-manticore-flying-under-the-radar/; reference:url,attack.mitre.org/techniques/T1071/001/; classtype:command-and-control; sid:2000579; rev:1; priority:1; metadata:policy max-detect-ips drop, created_at 2026_12_03, updated_at 2026_12_03;)
+
+# VBA backdoor fragmented download channel: /Claws?fragment=N, filename
+# returned in X-Filename response header.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT Volant Manticore VBA Backdoor /Claws Fragmented Download 2026"; flow:to_server,established; http.uri; content:"/Claws?fragment="; fast_pattern; reference:url,research.checkpoint.com/2026/volant-manticore-flying-under-the-radar/; reference:url,attack.mitre.org/techniques/T1105/; classtype:trojan-activity; sid:2000580; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_03, updated_at 2026_12_03;)
+
+# Volant Manticore C2/staging infrastructure (Check Point IOC set, Nov 2026).
+alert tcp $HOME_NET any -> [185.205.187.107,185.205.187.108,185.205.187.109,185.253.118.221,185.106.102.70,185.221.222.185,95.182.88.89,88.119.170.218,88.119.171.245,213.252.232.131,213.252.245.44,213.252.245.60,217.60.5.55,217.60.5.75,217.60.5.87,45.38.170.31,192.142.46.141,94.126.227.67] any (msg:"Bark&Bite - Iranian APT Volant Manticore C2 Infrastructure Outbound 2026"; flow:to_server,established; threshold:type limit, track by_src, count 1, seconds 3600; reference:url,research.checkpoint.com/2026/volant-manticore-flying-under-the-radar/; reference:url,attack.mitre.org/techniques/T1071/; classtype:command-and-control; sid:2000581; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_03, updated_at 2026_12_03;)
+
+# Volant Manticore C2 + phishing domain set (Cyprus telco-themed backends,
+# webmail-EAC credential pages, airline federation lures).
+alert dns $HOME_NET any -> any any (msg:"Bark&Bite - Iranian APT Volant Manticore C2 Phishing Domain DNS 2026"; dns.query; pcre:"/(?:^|\.)(?:gatewaynet\.site|cabelenet\.com|cnpcyprus\.net|medochomie\.com|websitegate\.net|portal-gateway\.net|webmail-eac\.com|aegeneair\.com|primtel-tel\.com|primetel-tel\.com|corenewsnetwork\.com|liveupdatenews\.net|gapgroups\.com|dpwords\.com)$/i"; reference:url,research.checkpoint.com/2026/volant-manticore-flying-under-the-radar/; reference:url,attack.mitre.org/techniques/T1566/002/; classtype:domain-c2; sid:2000582; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_03, updated_at 2026_12_03;)
+
+# KuboShell: C2 entirely over Pinata IPFS API (hardcoded access token,
+# per-victim <MAC>.log/.txt files, 60-second poll). TUNING: expect benign
+# hits in web3/IPFS development environments - scope to user VLANs.
+alert dns $HOME_NET any -> any any (msg:"Bark&Bite - Iranian APT Volant Manticore KuboShell Pinata IPFS C2 Channel DNS 2026"; dns.query; content:"pinata.cloud"; endswith; nocase; threshold:type both, track by_src, count 5, seconds 300; reference:url,research.checkpoint.com/2026/volant-manticore-flying-under-the-radar/; reference:url,attack.mitre.org/techniques/T1102/; classtype:command-and-control; sid:2000583; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_03, updated_at 2026_12_03;)
+
+# --------------------------------------------------------------------------
+# CHOSEN BRICK / HEAVYGRAM - MOIS surveillance malware vs Iranian dissidents
+# and journalists in UK/US/NL. Joint NCSC/FBI/AIVD advisory 2026-09-15
+# (FBI FLASH 260915); Group-IB 2026-09-17 ties to Handala Hack persona
+# (Void Manticore / Storm-0842). Per-victim Telegram bot C2.
+# --------------------------------------------------------------------------
+
+# Victim check-in: bot sendMessage with chat_id=-100... and "<hostname> is
+# online" text. Visible on TLS-inspected egress or plaintext proxy legs.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT HEAVYGRAM Telegram Bot Victim Online Check-In 2026"; flow:to_server,established; http.host; content:"api.telegram.org"; http.uri; content:"/sendMessage"; fast_pattern; content:"chat_id=-100"; distance:0; pcre:"/text=[^&]*(?:%20|\+)is(?:%20|\+)online/i"; reference:url,ic3.gov/CSA/2026/260915.pdf; reference:url,group-ib.com/blog/heavygram-handala-hack-telegram-c2/; reference:url,attack.mitre.org/techniques/T1102/002/; classtype:command-and-control; sid:2000584; rev:1; priority:1; metadata:policy max-detect-ips drop, created_at 2026_12_03, updated_at 2026_12_03;)
+
+# Exfiltration to Vultr object storage (observed plain-HTTP PUT of
+# victim-named buckets, e.g. desktop-<host> paths, plus Backblaze/Storj).
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT HEAVYGRAM Vultr Object Storage PUT Exfil 2026"; flow:to_server,established; http.method; content:"PUT"; http.host; content:"vultrobjects.com"; endswith; fast_pattern; threshold:type limit, track by_src, count 1, seconds 600; reference:url,ic3.gov/CSA/2026/260915.pdf; reference:url,attack.mitre.org/techniques/T1567/002/; classtype:trojan-activity; sid:2000585; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_03, updated_at 2026_12_03;)
+
+# Screenshot stream: sendPhoto to the bot every ~3 seconds. Rate-based -
+# normal Telegram use never sustains this.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT HEAVYGRAM Telegram sendPhoto Screenshot Stream High Rate 2026"; flow:to_server,established; http.host; content:"api.telegram.org"; http.uri; content:"/sendPhoto"; fast_pattern; threshold:type both, track by_src, count 10, seconds 60; reference:url,group-ib.com/blog/heavygram-handala-hack-telegram-c2/; reference:url,attack.mitre.org/techniques/T1113/; classtype:trojan-activity; sid:2000586; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_03, updated_at 2026_12_03;)
+
+# --------------------------------------------------------------------------
+# Prince of Persia / Infy - Tornado (Tonnerre v50/51 rename) resurgence.
+# Semperis 2026-10-22: dormant Mar-May 2026, new C2s stood up through
+# Sept 1 2026, first US-hosted C2 since 2016. Existing rules already cover
+# .privatedns.org (SID 2000168) and hbmc.net (SID 2000490) suffixes.
+# --------------------------------------------------------------------------
+
+# Versioned ddnsking subdomain pattern: f21/t21 observed (f13/t13 covered by
+# static SIDs 2000487/2000488) - future-proof the version counter.
+alert dns $HOME_NET any -> any any (msg:"Bark&Bite - Iranian APT Infy Tornado Versioned ddnsking C2 Subdomain DNS 2026"; dns.query; pcre:"/^[ft]\d{2}\.ddnsking\.com$/i"; reference:url,semperis.com/blog/prince-of-persia-threat-group-hiding-in-plain-sight/; reference:url,attack.mitre.org/techniques/T1568/002/; classtype:domain-c2; sid:2000587; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_03, updated_at 2026_12_03;)
+
+# Tornado/Tonnerre C2 POST endpoint fdir.php (victim GUID registration).
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT Infy Tornado fdir.php C2 Registration POST 2026"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/fdir.php"; fast_pattern; endswith; reference:url,semperis.com/blog/prince-of-persia-threat-group-hiding-in-plain-sight/; reference:url,attack.mitre.org/techniques/T1071/001/; classtype:command-and-control; sid:2000588; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_03, updated_at 2026_12_03;)
+
+# In-window Tornado C2 IPs (Semperis Oct 2026). 162.159.24.80 omitted
+# deliberately - it is Cloudflare anycast and would FP.
+alert tcp $HOME_NET any -> [68.65.122.203,185.244.129.123,185.244.129.70] any (msg:"Bark&Bite - Iranian APT Infy Tornado Second-Stage C2 IP Outbound 2026"; flow:to_server,established; threshold:type limit, track by_src, count 1, seconds 3600; reference:url,semperis.com/blog/prince-of-persia-threat-group-hiding-in-plain-sight/; reference:url,attack.mitre.org/techniques/T1071/; classtype:command-and-control; sid:2000589; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_03, updated_at 2026_12_03;)
+
+# Foudre v34+ DGA: 8-char alpha labels on .space TLD (sibling of the
+# existing .site and .ix.tc DGA rules). TUNING: raise threshold if your
+# environment legitimately resolves many .space domains.
+alert dns $HOME_NET any -> any any (msg:"Bark&Bite - Iranian APT Infy Foudre DGA 8-Char .space TLD 2026"; dns.query; pcre:"/^[a-z]{8}\.space$/i"; threshold:type both, track by_src, count 3, seconds 600; reference:url,semperis.com/blog/prince-of-persia-threat-group-hiding-in-plain-sight/; reference:url,attack.mitre.org/techniques/T1568/002/; classtype:domain-c2; sid:2000590; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_03, updated_at 2026_12_03;)
