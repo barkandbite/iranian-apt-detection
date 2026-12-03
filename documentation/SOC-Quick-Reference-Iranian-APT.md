@@ -45,6 +45,31 @@ web27[.]info
 - **Registry**: Run keys for `VLC` or `WingetUI` pointing to non-standard paths
 - **Lure**: Fake Webex installer from `meetingapp[.]site/webexdownload`
 
+### Volant Manticore (November 2026) — Key Indicators
+_Check Point Research 2026-11-24. Ex-MuddyWater/MOIS cluster; Cyprus telecom/airline/government, Saudi healthcare._
+- **Homa C2 fingerprint**: `POST /X{5-char key}` or `GET /H{32 alnum}` with `User-Agent: WinHttp.WinHttpRequest.5.1` (server validates this exact UA); initial check-in body is literally `hi(){key}`; 10-sec beacon loop
+- **VBA backdoor**: base64 URI endpoints `/c2lnbnVw` `/dXBkYXRl` `/cmVzdWx0`; `/Claws?fragment=N` fragmented download (filename in `X-Filename` response header)
+- **KuboShell**: C2 over Pinata IPFS (`*.pinata.cloud`); per-victim `<MAC>.log`/`.txt` under `C:\Users\Public`; 60-sec poll
+- **Host**: Word `AccessVBOM=1`; `powershell -executionpolicy bypass -f %TEMP%\Install-Remotely.ps1`; RMM installers (NetLock/N-able/MeshCentral) in lure ZIPs
+- **C2 domains**: `nl-backend.gatewaynet[.]site`, `nl-backend.cabelenet[.]com`, `nl-backend.cnpcyprus[.]net`, `remote.medochomie[.]com`, `mesh.websitegate[.]net`, `portal-gateway[.]net`; phishing `owa.webmail-eac[.]com`, `federation.aegeneair[.]com`
+- **Key C2 IPs**: `185.205.187[.]107/.108/.109`, `185.253.118[.]221` (open dir :4444)
+
+### HEAVYGRAM / CHOSEN BRICK (September 2026) — Key Indicators
+_Joint NCSC/FBI/AIVD advisory 2026-09-15 (FBI FLASH 260915); Group-IB ties to Handala Hack / Void Manticore. MOIS surveillance of dissidents/journalists (UK/US/NL)._
+- **Telegram-bot C2**: per-victim bot; check-in `sendMessage?chat_id=-100<id>&text=<hostname> is online`; `sendPhoto` screenshot every ~3 sec; `getUpdates`/`getFile` tasking
+- **Exfil**: `PUT` to `*.vultrobjects[.]com` (Vultr object storage), also Backblaze B2 / Storj; proxies iproyal / lightningproxies
+- **Host (high-value FIM)**: `C:\Windows \SysWOW64\` (**trailing space** after "Windows"); Run keys `SMQDService` → `C:\ProgramData\SMQDServicePackages\...`, `winappx` → `MicrosoftDistribution\sysmain\winappx.exe`
+- **Mutexes**: `ytyjyujyu`, `noi672pp434awkc12f`
+- **Defender evasion**: `Add-MpPreference -ExclusionPath 'C:\Users\<user>\Downloads\Telegram Desktop'`
+- **Binaries**: `Telegram_Authenticator.exe`, `RuntimeSSH.exe`, `MicDriver.exe/.dll`, `Winappx.exe`, `MsCache.exe`
+
+### Prince of Persia / Infy — Tornado (October 2026) — Key Indicators
+_Semperis 2026-10-22. Resurgence after Mar–May 2026 dormancy; first US-hosted C2 since 2016._
+- **C2 registration**: `POST /fdir.php`; `updatelist.txt` holds victim GUIDs; `/t/tga.adr` holds Telegram bot key
+- **DGA domains**: versioned `[ft]\d{2}.ddnsking[.]com` (f21/t21 observed); 8-char alpha `.space`, `.privatedns[.]org`, `.site`; `*.hbmc[.]net`
+- **In-window C2 IPs**: `68.65.122[.]203`, `185.244.129[.]123`, `185.244.129[.]70` (NOTE: `162.159.24[.]80` is Cloudflare-fronted — do not blocklist)
+- **Exfil filename format**: `L<YYMMDDHHMMSS><victim-IP-zeroed>`; panels on CyberPanel port 8090
+
 ## Investigation Checklist
 
 ### When Alert Triggers:

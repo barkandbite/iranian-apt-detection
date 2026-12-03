@@ -1,6 +1,6 @@
 # Iranian APT Detection Rules
 
-[![Version](https://img.shields.io/badge/version-4.0.25-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-4.0.26-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![MITRE ATT&CK](https://img.shields.io/badge/MITRE%20ATT%26CK-v15-orange.svg)](documentation/MITRE-ATT&CK-Mapping.md)
 
@@ -15,6 +15,10 @@ Three concurrent Iranian campaigns targeting U.S. healthcare disclosed March 24:
 - **Handala/Void Manticore** wiped 200K+ Stryker devices via **Microsoft Intune MDM** abuse — no malware needed. Maryland EKG transmission went dark statewide. DOJ attributed; $10M reward.
 - **Pay2Key v3** (IRGC) hit unnamed U.S. healthcare org with **ChaCha20 + Curve25519** ransomware. Fake Avast AV bypass. **I2P C2** (not Tor). Purely destructive — no ransom demand.
 - **MuddyWater** exploiting **CVE-2025-59287** (Windows WSUS Deserialization RCE, CVSS 9.8) to pre-position on healthcare networks.
+
+## Recent Threats (v4.0.26)
+
+- **NEW (v4.0.26)**: **December 2026 Iranian APT coverage** (SID 2000576-2000590). **Volant Manticore** (Check Point 2026-11-24, ex-MuddyWater/MOIS cluster): Homa framework `/X{key}` beacon + `hi()` check-in + `H{32}` fetch gated on default `WinHttp.WinHttpRequest.5.1` UA, VBA backdoor base64 URI endpoints + `/Claws` download channel, KuboShell Pinata IPFS C2, C2/phishing infra sets. **HEAVYGRAM/CHOSEN BRICK** (NCSC/FBI/AIVD 2026-09-15; Handala/Void Manticore): Telegram-bot victim check-in + Vultr PUT exfil + sendPhoto screenshot stream. **Infy Tornado resurgence** (Semperis 2026-10-22): versioned ddnsking C2, `fdir.php` registration, in-window C2 IPs, Foudre `.space` DGA. 9 new Wazuh host rules (101545-101553) in new `0925` file.
 
 ## Recent Threats (v4.0.25)
 
