@@ -202,6 +202,23 @@ grep "Iranian APT" /var/log/suricata/fast.log | cut -d'"' -f2 | sort | uniq -c
 - Exchange server compromise
 - Mass credential theft suspected
 
+## December 2026 Update — Volant Manticore
+
+**Who:** Iran-nexus cluster, assessed as former MuddyWater operators (Check Point, medium confidence). Targets Cyprus airlines/telecom/CNI and Saudi healthcare.
+
+**Watch for (network):**
+- GET `/H{32-alphanumeric}` or POST `/X{5-char}` to external hosts on TCP/8000 (Homa framework) — SIDs 2000576-2000578
+- URIs `/c2lnbnVw`, `/dXBkYXRl`, `/cmVzdWx0`, `/Claws?fragment=` (VBA backdoor, observed on TCP/25498) — SIDs 2000579-2000580
+- Pinata/IPFS traffic from non-developer hosts (KuboShell) — SID 2000581
+- DNS for `nl-backend.*` subdomains and the 14 campaign domains — SIDs 2000582-2000584
+
+**Watch for (host):**
+- `C:\Users\Public\{12-hex}.log/.txt`, `C:\Users\Public\outputt2.txt`, `C:\ProgramData\UiAutomation.txt` — Wazuh 101545-101547
+- Word `AccessVBOM` registry value flipped to 1 — Wazuh 101548
+- `Install-Remotely.ps1` in %TEMP%; unexpected NetLock/N-able/MeshCentral installs — Wazuh 101549
+
+**Lures seen:** `Athena Marinou-CV.exe`, `AI_Healthcare_Seminar.zip/.exe`, `MilitaryHeritageProposal.doc` (catbox.moe / Dropbox delivery).
+
 ## Additional Resources
 
 - CISA Advisory: https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-241a

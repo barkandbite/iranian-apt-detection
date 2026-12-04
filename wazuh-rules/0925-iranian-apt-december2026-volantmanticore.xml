@@ -1,0 +1,66 @@
+<!--
+  Wazuh rules for Volant Manticore (December 2026).
+  Check Point Research ("Volant Manticore: Flying Under the Radar",
+  2026-11-24) documented a previously unknown Iran-nexus cluster,
+  assessed as former MuddyWater operators, targeting Cyprus
+  airlines/telecom/CNI and (from Sep 2026) Saudi healthcare.
+  Host indicators cover the KuboShell backdoor's MAC-named output
+  files, the Homa framework's output artifact, the Word VBA
+  backdoor's output/reassembly artifacts and AccessVBOM tampering,
+  and the Install-Remotely.ps1 RMM staging script.
+  Network-side pairing: Suricata SIDs 2000576-2000586.
+-->
+<group name="iranian_apt,volant_manticore,december2026,">
+
+  <rule id="101545" level="12">
+    <if_group>sysmon_event_11</if_group>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)\\Users\\Public\\[0-9A-F]{12}(re)?\.(log|txt)$</field>
+    <description>Volant Manticore KuboShell output artifact: MAC-address-named .log/.txt file written under C:\Users\Public.</description>
+    <mitre>
+      <id>T1005</id>
+      <id>T1074.001</id>
+    </mitre>
+  </rule>
+
+  <rule id="101546" level="12">
+    <if_group>sysmon_event_11</if_group>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)\\Users\\Public\\outputt2\.txt$</field>
+    <description>Volant Manticore Homa framework backdoor command-output file (C:\Users\Public\outputt2.txt) written.</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1074.001</id>
+    </mitre>
+  </rule>
+
+  <rule id="101547" level="12">
+    <if_group>sysmon_event_11</if_group>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)\\ProgramData\\UiAutomation\.txt$</field>
+    <description>Volant Manticore Word VBA backdoor command-output file (C:\ProgramData\UiAutomation.txt) written.</description>
+    <mitre>
+      <id>T1059.005</id>
+      <id>T1074.001</id>
+    </mitre>
+  </rule>
+
+  <rule id="101548" level="13">
+    <if_group>sysmon_event_13</if_group>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\Office\\16\.0\\Word\\Security\\AccessVBOM$</field>
+    <field name="win.eventdata.details" type="pcre2">^(DWORD \(0x00000001\)|1)$</field>
+    <description>AccessVBOM enabled in Word security settings - VBA object model exposed (Volant Manticore macro backdoor preparation; also generic maldoc TTP).</description>
+    <mitre>
+      <id>T1112</id>
+      <id>T1204.002</id>
+    </mitre>
+  </rule>
+
+  <rule id="101549" level="13">
+    <if_sid>60103,60104</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)Install-Remotely\.ps1</field>
+    <description>Volant Manticore RMM staging: Install-Remotely.ps1 executed (NetLock/N-able/MeshCentral unattended install).</description>
+    <mitre>
+      <id>T1219</id>
+      <id>T1059.001</id>
+    </mitre>
+  </rule>
+
+</group>

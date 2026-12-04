@@ -234,3 +234,25 @@
 ### Defense Evasion
 - **T1574.002 - DLL Side-Loading**: Wazuh 101528 (WinDirStat.exe loading trojanized uxtheme.dll from non-system path)
 - **T1036.005 - Match Legitimate Name or Location**: Wazuh 101529 (execution from C:\ProgramData\WinDir\ masquerade directory), SID 2000553 (google.com.hospitalinstallation.com visual-obfuscation subdomain)
+
+---
+
+## December 2026 Additions — Volant Manticore (Check Point Research, 2026-11-24)
+
+### Command and Control
+- **T1071.001 - Web Protocols**: SIDs 2000577-2000580 (Homa `/X{key}` check-in with `hi(){key}` body and WinHttpRequest beacon format; VBA backdoor base64 URI verbs `/c2lnbnVw`/`/dXBkYXRl`/`/cmVzdWx0` and `/Claws?fragment=` chunked download)
+- **T1102 - Web Service**: SID 2000581 (KuboShell C2 over IPFS via Pinata API/gateway)
+- **T1583.001 - Acquire Infrastructure: Domains**: SIDs 2000583-2000584 (14 campaign domains — telecom/airline/healthcare lookalikes, DNS + TLS SNI); SIDs 2000585-2000586 (18 C2 IPs)
+
+### Ingress Tool Transfer
+- **T1105 - Ingress Tool Transfer**: SID 2000576 (Homa `/H{32-alnum}` payload fetch on TCP/8000), Wazuh 101549 (`Install-Remotely.ps1` RMM staging)
+
+### Remote Access Tooling
+- **T1219 - Remote Access Software**: SID 2000582 (NetLock RMM `nl-backend.*` staging subdomains), Wazuh 101549 (NetLock/N-able/MeshCentral unattended install)
+
+### Collection / Staging
+- **T1074.001 - Local Data Staging**: Wazuh 101545-101547 (KuboShell MAC-named output files, Homa `outputt2.txt`, VBA `UiAutomation.txt`)
+
+### Defense Evasion / Execution
+- **T1112 - Modify Registry**: Wazuh 101548 (Word `AccessVBOM` enabled)
+- **T1204.002 - Malicious File**: Wazuh 101548 (macro-enabled lure preparation; `MilitaryHeritageProposal.doc`, `AI_Healthcare_Seminar.exe` lures)
