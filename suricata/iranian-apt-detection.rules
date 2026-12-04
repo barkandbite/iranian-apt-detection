@@ -2292,3 +2292,63 @@ alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT Mudd
 alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT MuddyWater RustyWater X-Rw-Id Task Poll 2026"; flow:to_server,established; http.method; content:"GET"; http.uri; content:"/rw/task"; fast_pattern; nocase; http.header_names; content:"X-Rw-Id"; nocase; threshold:type limit, track by_src, count 1, seconds 600; reference:url,rescana.com/post/rustywater-iranian-muddywater-apt; reference:url,attack.mitre.org/techniques/T1071/001/; classtype:command-and-control; sid:2000574; rev:1; metadata:policy max-detect-ips drop, created_at 2026_08_20, updated_at 2026_08_20;)
 
 alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT MuddyWater RustyWater Gzipped Exfil /rw/upload 2026"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/rw/upload"; fast_pattern; nocase; http.header; content:"Content-Encoding: gzip"; nocase; http.user_agent; content:"reqwest/"; nocase; threshold:type limit, track by_src, count 1, seconds 900; reference:url,rescana.com/post/rustywater-iranian-muddywater-apt; reference:url,attack.mitre.org/techniques/T1041/; classtype:trojan-activity; sid:2000575; rev:1; priority:1; metadata:policy max-detect-ips drop, created_at 2026_08_20, updated_at 2026_08_20;)
+
+# ============================================================
+# Volant Manticore - Iran-nexus cluster (assessed ex-MuddyWater
+# operators, medium-confidence MOIS link). Check Point Research
+# "Volant Manticore: Flying Under the Radar", 2026-11-24.
+# Targets: Cyprus airlines/telecom/CNI; pivot to Saudi healthcare
+# from Sep 2026. Toolset: Homa framework (PowerShell stager/loader
+# + JScript backdoor reimplementing the MuddyC2Go client, C2 on
+# TCP/8000), KuboShell (Windows backdoor with IPFS/Pinata C2),
+# Word VBA backdoor (C2 on TCP/25498, base64 URI verbs), and
+# NetLock/N-able/MeshCentral RMM abuse for persistence.
+# SIDs 2000576-2000586. Added 2026-12-04.
+# ============================================================
+
+# Homa framework payload delivery: GET for /H + 32-char alphanumeric
+# identifier on the framework's default C2 port 8000.
+alert http $HOME_NET any -> $EXTERNAL_NET 8000 (msg:"Bark&Bite - Iranian APT Volant Manticore Homa Framework Payload Fetch /H URI 2026"; flow:established,to_server; http.method; content:"GET"; http.uri; content:"/H"; depth:2; pcre:"/^\/H[A-Za-z0-9]{32}$/"; threshold:type limit, track by_src, count 1, seconds 600; reference:url,research.checkpoint.com/2026/volant-manticore-flying-under-the-radar/; reference:url,attack.mitre.org/techniques/T1105/; classtype:command-and-control; sid:2000576; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_04, updated_at 2026_12_04;)
+
+# Homa backdoor initial check-in: POST to /X{5-char key} with body
+# "hi(){key}" ({content}(){key} wire format, initial content "hi").
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT Volant Manticore Homa Backdoor Initial Check-In hi() Body 2026"; flow:established,to_server; http.method; content:"POST"; http.uri; content:"/X"; depth:2; pcre:"/^\/X[A-Za-z0-9]{5}$/"; http.request_body; content:"hi()"; depth:4; reference:url,research.checkpoint.com/2026/volant-manticore-flying-under-the-radar/; reference:url,attack.mitre.org/techniques/T1071/001/; classtype:command-and-control; sid:2000577; rev:1; priority:1; metadata:policy max-detect-ips drop, created_at 2026_12_04, updated_at 2026_12_04;)
+
+# Homa backdoor beaconing: WinHttp.WinHttpRequest.5.1 COM default UA
+# with the {content}(){key} body terminator. Behavioral - survives
+# C2 rotation.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT Volant Manticore Homa Backdoor WinHttpRequest Beacon Body Format 2026"; flow:established,to_server; http.method; content:"POST"; http.user_agent; content:"WinHttp.WinHttpRequest.5"; fast_pattern; http.request_body; content:"()"; pcre:"/\(\)[A-Za-z0-9]{5}$/"; threshold:type both, track by_src, count 2, seconds 600; reference:url,research.checkpoint.com/2026/volant-manticore-flying-under-the-radar/; reference:url,attack.mitre.org/techniques/T1071/001/; classtype:command-and-control; sid:2000578; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_04, updated_at 2026_12_04;)
+
+# VBA backdoor C2 verbs: base64-encoded URI endpoints /c2lnbnVw
+# ("signup"), /dXBkYXRl ("update"), /cmVzdWx0 ("result"). Observed on
+# TCP/25498 but matched on any port.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT Volant Manticore VBA Backdoor Base64 URI Verb 2026"; flow:established,to_server; http.uri; pcre:"/^\/(?:c2lnbnVw|dXBkYXRl|cmVzdWx0)$/"; threshold:type limit, track by_src, count 1, seconds 600; reference:url,research.checkpoint.com/2026/volant-manticore-flying-under-the-radar/; reference:url,attack.mitre.org/techniques/T1071/001/; classtype:command-and-control; sid:2000579; rev:1; priority:1; metadata:policy max-detect-ips drop, created_at 2026_12_04, updated_at 2026_12_04;)
+
+# VBA backdoor fragmented payload download: /Claws?fragment=N with the
+# filename returned in an X-Filename response header.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT Volant Manticore VBA Backdoor Fragmented Download /Claws 2026"; flow:established,to_server; http.uri; content:"/Claws"; fast_pattern; content:"fragment="; distance:0; reference:url,research.checkpoint.com/2026/volant-manticore-flying-under-the-radar/; reference:url,attack.mitre.org/techniques/T1105/; classtype:command-and-control; sid:2000580; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_04, updated_at 2026_12_04;)
+
+# KuboShell C2 via Pinata-pinned IPFS content. Pinata is a legitimate
+# IPFS pinning service - repeated access from non-developer segments is
+# the anomaly. TUNING: suppress for hosts/teams that legitimately use
+# IPFS or web3 tooling.
+alert tls $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT Volant Manticore KuboShell IPFS Pinata C2 Channel 2026"; flow:established,to_server; tls.sni; content:"pinata.cloud"; fast_pattern; pcre:"/(?:^|\.)(?:api|gateway)\.pinata\.cloud$/"; threshold:type both, track by_src, count 3, seconds 3600; reference:url,research.checkpoint.com/2026/volant-manticore-flying-under-the-radar/; reference:url,attack.mitre.org/techniques/T1102/; classtype:command-and-control; sid:2000581; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_04, updated_at 2026_12_04;)
+
+# NetLock RMM staging subdomain pattern used across the campaign
+# infrastructure (nl-backend.gatewaynet.site, nl-backend.cabelenet.com,
+# nl-backend.cnpcyprus.net). TUNING: legitimate self-hosted NetLock RMM
+# deployments may use the same naming - whitelist your own RMM domain.
+alert dns $HOME_NET any -> any any (msg:"Bark&Bite - Iranian APT Volant Manticore NetLock RMM nl-backend Staging Subdomain 2026"; dns.query; content:"nl-backend."; startswith; nocase; threshold:type limit, track by_src, count 1, seconds 3600; reference:url,research.checkpoint.com/2026/volant-manticore-flying-under-the-radar/; reference:url,attack.mitre.org/techniques/T1219/; classtype:trojan-activity; sid:2000582; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_04, updated_at 2026_12_04;)
+
+# Known campaign domains (C2, RMM staging, telecom/airline/healthcare
+# phishing lookalikes) - DNS resolution.
+alert dns $HOME_NET any -> any any (msg:"Bark&Bite - Iranian APT Volant Manticore Known Campaign Domain DNS Lookup 2026"; dns.query; pcre:"/(?:^|\.)(?:gatewaynet\.site|cnpcyprus\.net|cabelenet\.com|primtel-tel\.com|primetel-tel\.com|webmail-eac\.com|gapgroups\.com|medochomie\.com|aegeneair\.com|dpwords\.com|websitegate\.net|portal-gateway\.net|corenewsnetwork\.com|liveupdatenews\.net)$/"; reference:url,research.checkpoint.com/2026/volant-manticore-flying-under-the-radar/; reference:url,attack.mitre.org/techniques/T1583/001/; classtype:command-and-control; sid:2000583; rev:1; priority:1; metadata:policy max-detect-ips drop, created_at 2026_12_04, updated_at 2026_12_04;)
+
+# Known campaign domains - TLS SNI.
+alert tls $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT Volant Manticore Known Campaign Domain TLS SNI 2026"; flow:established,to_server; tls.sni; pcre:"/(?:^|\.)(?:gatewaynet\.site|cnpcyprus\.net|cabelenet\.com|primtel-tel\.com|primetel-tel\.com|webmail-eac\.com|gapgroups\.com|medochomie\.com|aegeneair\.com|dpwords\.com|websitegate\.net|portal-gateway\.net|corenewsnetwork\.com|liveupdatenews\.net)$/"; reference:url,research.checkpoint.com/2026/volant-manticore-flying-under-the-radar/; reference:url,attack.mitre.org/techniques/T1583/001/; classtype:command-and-control; sid:2000584; rev:1; priority:1; metadata:policy max-detect-ips drop, created_at 2026_12_04, updated_at 2026_12_04;)
+
+# Known C2 infrastructure IPs (Check Point IOC table, 2026-11-24).
+# IOC rule - perishable; re-verify attribution after 2027-03-04.
+alert ip $HOME_NET any -> [185.205.187.107,185.205.187.108,185.205.187.109,185.106.102.70,185.221.222.185,95.182.88.89,185.253.118.221,88.119.170.218,88.119.171.245,213.252.232.131,213.252.245.44,213.252.245.60,217.60.5.55,217.60.5.75,217.60.5.87,45.38.170.31,192.142.46.141,94.126.227.67] any (msg:"Bark&Bite - Iranian APT Volant Manticore Known C2 Infrastructure Outbound 2026"; reference:url,research.checkpoint.com/2026/volant-manticore-flying-under-the-radar/; classtype:command-and-control; sid:2000585; rev:1; priority:1; metadata:policy max-detect-ips drop, created_at 2026_12_04, updated_at 2026_12_04;)
+
+alert ip [185.205.187.107,185.205.187.108,185.205.187.109,185.106.102.70,185.221.222.185,95.182.88.89,185.253.118.221,88.119.170.218,88.119.171.245,213.252.232.131,213.252.245.44,213.252.245.60,217.60.5.55,217.60.5.75,217.60.5.87,45.38.170.31,192.142.46.141,94.126.227.67] any -> $HOME_NET any (msg:"Bark&Bite - Iranian APT Volant Manticore Known C2 Infrastructure Inbound 2026"; reference:url,research.checkpoint.com/2026/volant-manticore-flying-under-the-radar/; classtype:command-and-control; sid:2000586; rev:1; priority:1; metadata:policy max-detect-ips drop, created_at 2026_12_04, updated_at 2026_12_04;)

@@ -5,6 +5,70 @@ All notable changes to the Iranian APT Detection Rules project will be documente
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.26] - 2026-12-04
+
+### Added — Volant Manticore (SID 2000576–2000586, Wazuh 101545–101549)
+
+Check Point Research ("Volant Manticore: Flying Under the Radar",
+2026-11-24) documented a previously unknown Iran-nexus cluster, assessed
+with medium confidence as former MuddyWater operators historically linked
+to MOIS. Victimology: Cyprus airlines, telecoms and critical
+infrastructure; pivot to Saudi healthcare from September 2026.
+
+Behavioral (survive C2 rotation):
+
+- **SID 2000576** — Homa framework payload fetch: `GET /H{32-alnum}` on
+  the framework's default C2 port TCP/8000.
+- **SID 2000577** — Homa backdoor initial check-in: `POST /X{5-char key}`
+  with the `hi(){key}` wire-format body. Priority 1.
+- **SID 2000578** — Homa beacon: `WinHttp.WinHttpRequest.5` COM default UA
+  with the `{content}(){key}` body terminator, threshold 2/600s.
+- **SID 2000579** — Word VBA backdoor base64 URI verbs `/c2lnbnVw`
+  (signup), `/dXBkYXRl` (update), `/cmVzdWx0` (result). Observed C2 port
+  TCP/25498, matched on any port. Priority 1.
+- **SID 2000580** — VBA backdoor fragmented payload download
+  `/Claws?fragment=N` (filename returned via `X-Filename` header).
+- **SID 2000581** — KuboShell IPFS C2 via Pinata (api/gateway.pinata.cloud
+  TLS SNI, threshold 3/3600s). TUNING: suppress for legitimate IPFS/web3
+  users.
+- **SID 2000582** — NetLock RMM `nl-backend.*` staging-subdomain DNS
+  pattern. TUNING: whitelist legitimate self-hosted NetLock deployments.
+
+IOC-anchored (perishable — re-verify after 2027-03-04):
+
+- **SID 2000583/2000584** — 14 campaign domains (DNS + TLS SNI): C2, RMM
+  staging, and telecom/airline/healthcare phishing lookalikes
+  (gatewaynet.site, cnpcyprus.net, cabelenet.com, primtel-tel.com,
+  primetel-tel.com, webmail-eac.com, gapgroups.com, medochomie.com,
+  aegeneair.com, dpwords.com, websitegate.net, portal-gateway.net,
+  corenewsnetwork.com, liveupdatenews.net).
+- **SID 2000585/2000586** — 18 C2 IPs, outbound and inbound.
+
+### Added — Wazuh host-side parity rules (101545–101549)
+
+New file `wazuh-rules/0925-iranian-apt-december2026-volantmanticore.xml`:
+
+- **101545** — KuboShell MAC-address-named `.log`/`.txt` output files
+  under `C:\Users\Public`.
+- **101546** — Homa backdoor command-output file
+  `C:\Users\Public\outputt2.txt`.
+- **101547** — VBA backdoor output `C:\ProgramData\UiAutomation.txt`.
+- **101548** — Word `AccessVBOM` registry value enabled (VBA object model
+  exposure; also a generic maldoc TTP).
+- **101549** — `Install-Remotely.ps1` execution (NetLock/N-able/
+  MeshCentral unattended RMM install).
+
+### Validation
+
+- `suricata -T` 7.0.3: 463 rules, zero errors/warnings.
+- PCAP harness: all 11 network rules positive-fire verified; negative
+  scenarios (benign /X-prefixed URIs, ordinary UAs, single-visit
+  thresholds) clean.
+- `xmllint --noout`: 0925 XML valid; zero duplicate Wazuh IDs
+  (100900–101549).
+- SID parity with barkandbite/barkbite-suricata-by-country
+  `bb-iran-suricata.rules`: identical 463-SID set.
+
 ## [4.0.25] - 2026-08-20
 
 ### Added — MuddyWater RustyWater behavioral rules (SID 2000573–2000575)
