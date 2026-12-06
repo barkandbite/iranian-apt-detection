@@ -305,3 +305,28 @@
 
 ### Exfiltration
 - **T1041 - Exfiltration Over C2 Channel**: SID 2000634 (fdir.php exfil file-listing POST)
+
+## December 2026 Additions (v5.8.0) — Danfoss AK-SM 800A ICS Campaign + Volant Manticore + HEAVYGRAM/Infy Deltas
+
+### Danfoss AK-SM 800A Refrigeration Sabotage (CyberAv3ngers / Shahid Kaveh, CERTFR-2026-CTI-009)
+- **T1190 - Exploit Public-Facing Application**: SID 2000636 (device web UI served to external client — exposure fingerprint, xbits setter), SID 2000637 (XML interface path traversal CVE-2023-25914), SID 2000638 (command injection CVE-2023-25915), SID 2000640 (oversized CGI POST buffer overflow CVE-2026-129713)
+- **T1592 - Gather Victim Host Information**: SID 2000639 (unauthenticated report recon CVE-2025-41450)
+- **T0846 - Remote System Discovery (ICS)**: SID 2000642 (SVB5.ver controller version fingerprinting)
+- **T0889 - Modify Program (ICS)**: SID 2000641 (load_nginx_headers attacker-supplied headers.conf persistence upload)
+- **T0831 - Manipulation of Control (context)**: defrost-schedule/setpoint manipulation after access uses legitimate controller functions; detection rests on the access-path rules above.
+
+### Volant Manticore (Check Point Research, Nov 2026)
+- **T1071.001 - Application Layer Protocol: Web**: SIDs 2000643-2000646 (Homa framework /X key beacon, hi() check-in, WinHttpRequest beacon body format, /H payload fetch), SIDs 2000647-2000648 (VBA backdoor base64 URI verbs, /Claws fragmented download)
+- **T1102 - Web Service**: SID 2000649 (KuboShell Pinata IPFS C2 channel)
+- **T1219 - Remote Access Software**: SID 2000650 (NetLock RMM nl-backend staging subdomains); Wazuh 101601 (Install-Remotely.ps1)
+- **T1583.001 / T1566.002 - Acquired Infrastructure / Spearphishing Link**: SIDs 2000651-2000652 (campaign domain DNS + TLS SNI), SID 2000653 (C2 IP set)
+- **T1005 / T1074.001 - Local Data Staging**: Wazuh 101597-101599 (KuboShell MAC-named output, outputt2.txt, UiAutomation.txt)
+- **T1112 / T1204.002 - Registry Modification / Malicious File**: Wazuh 101600 (Word AccessVBOM enabled)
+
+### HEAVYGRAM Telegram-C2 Delta (Group-IB / FBI FLASH 260915)
+- **T1102.002 - Web Service: Bidirectional Communication**: SID 2000654 (Telegram bot victim online check-in)
+- **T1567.002 - Exfiltration to Cloud Storage**: SID 2000655 (Vultr object storage HTTP PUT)
+- **T1113 - Screen Capture**: SID 2000656 (sendPhoto screenshot-stream rate)
+
+### Infy / Prince of Persia Delta (Semperis)
+- **T1568.002 - Dynamic Resolution: DGA**: SID 2000657 (Foudre 8-char .space TLD)

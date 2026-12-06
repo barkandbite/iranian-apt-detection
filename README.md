@@ -59,7 +59,7 @@ That is it. Suricata will now alert on Iranian APT traffic patterns.
 
 ### I use Wazuh (SIEM)
 
-You need the XML files from the `wazuh-rules/` folder. There are 24 rule files, organized by category so you can deploy all of them or only the ones relevant to your environment:
+You need the XML files from the `wazuh-rules/` folder. There are 26 rule files, organized by category so you can deploy all of them or only the ones relevant to your environment:
 
 | File | What It Detects |
 |------|----------------|

@@ -29,6 +29,7 @@ iranian-apt-detection/
 │   ├── 0932-iranian-apt-october2026-olalampo.xml    # Oct 2026 Olalampo full-report delta host indicators
 │   ├── 0933-iranian-apt-october2026-blindertunnel.xml # Oct 2026 Blinder Tunnel (CL-STA-1178) host indicators
 │   ├── 0934-iranian-apt-november2026-simplehelp-campaign.xml # Nov 2026 SimpleHelp tax-lure campaign
+│   ├── 0935-iranian-apt-december2026-volantmanticore.xml # Dec 2026 Volant Manticore host indicators
 │   └── README.md                                     # Wazuh rules documentation
 │
 ├── configurations/
@@ -38,7 +39,7 @@ iranian-apt-detection/
 │   └── README.md                                     # Configuration guide
 │
 ├── suricata/
-│   ├── iranian-apt-detection.rules                  # Consolidated Suricata IDS signatures (v4.0.24, 449 rules)
+│   ├── iranian-apt-detection.rules                  # Consolidated Suricata IDS signatures (v5.8.0, 534 rules)
 │   └── README.md                                     # Suricata deployment guide
 │
 ├── documentation/
@@ -119,8 +120,10 @@ iranian-apt-detection/
 - **101583-101585**: MuddyWater Olalampo full-report delta host indicators (0932)
 - **101586-101590**: Blinder Tunnel CL-STA-1178 ShelbyLoader/Blackwood host indicators (0933)
 - **101591-101595**: Suspected MuddyWater Israel Tax Authority SimpleHelp campaign — tax-lure executables, SimpleHelp/JWrapper artifacts, campaign infrastructure (0934)
+- **101596**: DarkBlinders StarkMeet install directory (0933 annex)
+- **101597-101601**: Volant Manticore host indicators — KuboShell MAC-named output, Homa/VBA output artifacts, AccessVBOM tamper, Install-Remotely.ps1 RMM staging (0935)
 
-### Suricata SID Ranges (1000039-2000612)
+### Suricata SID Ranges (1000039-2000657)
 - **1000039-2000014**: CVE exploitation signatures
 - **2000015-2000030**: C2 infrastructure, post-exploitation, exfiltration
 - **2000031-2000050**: Reconnaissance, web shells, ICS/SCADA, correlation

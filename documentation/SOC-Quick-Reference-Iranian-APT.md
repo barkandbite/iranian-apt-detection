@@ -87,6 +87,41 @@ document-govil[.]online
 - **Origin servers (medium confidence)**: 159.198.68[.]25, 161.35.228[.]250 (SID 2000632)
 - Complements existing nomercys[.]it[.]com + 159.198.66[.]153 rules and the three `/rw/` behavioral rules
 
+### Danfoss AK-SM 800A / CyberAv3ngers-Shahid Kaveh (Dec 2026, v5.8.0) — Key Indicators
+_Europe-wide supermarket cold-chain sabotage Oct–Nov 2026. CERT-FR attributes the French wave (~700 stores) to IRGC-linked Shahid Kaveh / Cyber Av3ngers. CVE-2025-41450 / CVE-2023-25914 / CVE-2023-25915 in CISA KEV since 2026-11-25._
+```
+# Any external HTTP reaching an AK-SM 800A refrigeration controller is hostile.
+# SIDs 2000636-2000642. The device must never be internet-exposed.
+Response body:  "AK-SM 800A" served to a non-RFC1918 client -> device exposed, sets xbit (2000636)
+POST body:      repeated ../ or ..%2f                       -> CVE-2023-25914 traversal (2000637)
+POST body:      ; | ` $( or %3b %7c %60 %24%28              -> CVE-2023-25915 cmd injection (2000638)
+GET uri:        report resources, unauthenticated           -> CVE-2025-41450 recon (2000639)
+POST >=1KB to *.cgi                                         -> CVE-2026-129713 overflow (2000640)
+POST body:      load_nginx_headers to /xml.cgi              -> persistence upload (2000641)
+GET uri:        /SVB5.ver                                   -> version fingerprint recon (2000642)
+```
+Response: isolate the controller from the internet immediately, check refrigeration
+setpoints/alarms/defrost schedules for tampering, change default credentials
+(most incidents used default creds, not CVEs), firmware R4.3.1+.
+
+### Volant Manticore (Dec 2026, v5.8.0) — Key Indicators
+_Check Point Research 2026-11-24. Ex-MuddyWater/MOIS cluster; Cyprus telecom/airline/government, Saudi healthcare. SIDs 2000643-2000653, Wazuh 101597-101601 (0935)._
+- **Homa C2 fingerprint**: `POST /X{5-char key}` or `GET /H{32 alnum}` (TCP/8000) with `User-Agent: WinHttp.WinHttpRequest.5.1` (server validates this exact UA); initial check-in body is literally `hi(){key}`; 10-sec beacon loop — SIDs 2000643-2000646
+- **VBA backdoor**: base64 URI endpoints `/c2lnbnVw` `/dXBkYXRl` `/cmVzdWx0`; `/Claws?fragment=N` fragmented download — SIDs 2000647-2000648
+- **KuboShell**: C2 over Pinata IPFS (`api/gateway.pinata.cloud`); per-victim `<MAC>.log`/`.txt` under `C:\Users\Public`; 60-sec poll — SID 2000649
+- **Infra**: `nl-backend.*` RMM staging subdomains (2000650), 14 campaign domains DNS+SNI (2000651-2000652), 18 C2 IPs outbound (2000653)
+- **Host**: `outputt2.txt` / `UiAutomation.txt` / MAC-named files, Word `AccessVBOM=1`, `Install-Remotely.ps1` (NetLock/N-able/MeshCentral) — Wazuh 101597-101601
+- **Lures seen**: `Athena Marinou-CV.exe`, `AI_Healthcare_Seminar.zip/.exe`, `MilitaryHeritageProposal.doc` (catbox.moe / Dropbox delivery)
+
+### HEAVYGRAM Telegram-C2 delta (Dec 2026, v5.8.0)
+- **Telegram-bot C2 check-in**: `sendMessage?chat_id=-100<id>&text=<hostname> is online` (SID 2000654)
+- **Vultr object-storage exfil**: HTTP `PUT` to `*.vultrobjects[.]com` (SID 2000655; complements existing DNS/SNI rules)
+- **Screenshot stream**: `sendPhoto` ≥10/min rate (SID 2000656; ~3-sec cadence observed)
+
+### Prince of Persia / Infy delta (Dec 2026, v5.8.0)
+- **Foudre DGA, new TLD**: 8-char alpha `.space` domains, ≥3 lookups/10 min (SID 2000657; complements existing `.site` / `.ix.tc` DGA and `[ft]NN.ddnsking[.]com` rules)
+- NOTE: `162.159.24[.]80` is Cloudflare-fronted — do not blocklist
+
 ## Investigation Checklist
 
 ### When Alert Triggers:

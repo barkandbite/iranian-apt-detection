@@ -7,6 +7,62 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.8.0] - 2026-12-06
+
+December 2026 consolidation: adopts the v5.7.0 line (#85) and salvages the
+distinct content of stranded draft PRs #86–#89, which had each re-branched
+from stale `main` and re-allocated SIDs 2000576+ already used by the chain.
+All salvaged rules renumbered onto the line; supersedes #51–#89.
+
+### Added
+- **CyberAv3ngers / Shahid Kaveh Danfoss AK-SM 800A refrigeration ICS campaign**
+  (SID 2000636–2000642, 7 rules): device-exposure xbits fingerprint
+  (response body `AK-SM 800A` to external client) gating path-traversal
+  (CVE-2023-25914), command-injection (CVE-2023-25915), unauthenticated-report
+  recon (CVE-2025-41450) and oversized-CGI-POST overflow (CVE-2026-129713)
+  stages, plus StoreView `load_nginx_headers` persistence upload and
+  `SVB5.ver` version-fingerprint recon. All priority:1 ICS — enable on
+  OT-adjacent segments. Refs: CISA KEV 2026-11-25, Claroty Team82,
+  DomainTools DTI, CERT-FR.
+- **Volant Manticore** (SID 2000643–2000653, 11 rules; Check Point Research
+  2026-11-24): Homa framework `/X{5}` key beacon + `hi()` check-in +
+  WinHttpRequest beacon body format + `/H{32}` payload fetch; VBA backdoor
+  base64 URI verbs and `/Claws` fragmented download; KuboShell Pinata IPFS
+  C2 channel; NetLock RMM `nl-backend.*` staging subdomains; 14 campaign
+  domains (DNS + TLS SNI) and 18 C2 IPs.
+- **Volant Manticore host indicators** (Wazuh 101597–101601, new file
+  `wazuh-rules/0935-iranian-apt-december2026-volantmanticore.xml`):
+  KuboShell MAC-named output files, Homa `outputt2.txt`, VBA
+  `UiAutomation.txt`, Word AccessVBOM tamper, `Install-Remotely.ps1`
+  RMM staging.
+- **HEAVYGRAM Telegram-C2 delta** (SID 2000654–2000656): bot victim
+  check-in (`chat_id=-100` + "is online"), Vultr object-storage HTTP PUT
+  exfil, `sendPhoto` screenshot-stream rate detection (10/60s).
+- **Infy Foudre DGA `.space` TLD** (SID 2000657; Semperis): complements
+  existing `.site` / `.ix.tc` DGA rules.
+
+### Not salvaged (already covered on the line)
+- PR #88's Infy `[ft]NN.ddnsking.com` and `fdir.php` POST rules — duplicates
+  of existing `f/t<N>.ddnsking.com` DNS rules and SID 2000634.
+- PR #88's Infy second-stage C2 IPs — identical to SID 2000633
+  (Prince of Persia rebuilt C2).
+- PR #88's five HEAVYGRAM host-indicator Wazuh rules — duplicates of
+  0928 (101561–101568).
+- PR #85/#86 Shahid Kaveh `getauth` code-of-day rule — covered by the
+  by-country crosscountry `getauth eds_only/quantum_only` rule and the
+  new xbits-gated campaign set.
+
+### Changed
+- `STRUCTURE.md`, `suricata/README.md`, root `README.md`,
+  `documentation/SOC-Quick-Reference-Iranian-APT.md` updated for v5.8.0
+  (534 Suricata rules, 26 Wazuh files, IDs through 101601).
+
+### Validation
+- `suricata -T`: 534 rules, 0 errors, 0 warnings (Suricata 7.0.3)
+- `xmllint --noout`: clean on all 26 Wazuh XML files; zero duplicate IDs
+- Cross-repo parity: identical SID set with `bb-iran-suricata.rules`
+  (534 SIDs, 1000039–2000657) on the by-country 2026-12-06 consolidation
+
 ### 2026-11-26 daily maintenance audit (no rule changes)
 
 - Validation on the v5.7.0 line: `suricata -T` exit 0 on
