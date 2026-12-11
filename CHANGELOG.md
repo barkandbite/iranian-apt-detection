@@ -63,6 +63,29 @@ All salvaged rules renumbered onto the line; supersedes #51–#89.
 - Cross-repo parity: identical SID set with `bb-iran-suricata.rules`
   (534 SIDs, 1000039–2000657) on the by-country 2026-12-06 consolidation
 
+### 2026-12-11 daily maintenance audit (no rule changes)
+
+- Validation on the v5.8.0 line: `suricata -T` exit 0 on
+  `suricata/iranian-apt-detection.rules` (534 rules, Suricata 7.0.3, 0
+  warnings); `xmllint --noout` clean on all 26 Wazuh XML files, no duplicate
+  rule IDs.
+- Cross-repo parity verified with `bb-iran-suricata.rules` on the by-country
+  Dec-6 line: SID sets identical (534 SIDs, 1000039-2000657) and all rule
+  bodies byte-identical (only a section comment header differs).
+- No Iranian-attributed intelligence in the 2026-12-09 -> 12-11 window. The
+  CYFIRMA Dec-11 weekly notes continued CyberAv3ngers escalation against
+  US/UK water and energy sites; the existing Danfoss AK-SM 800A set (SID
+  2000636-2000642) covers the reported tradecraft, no new IOCs published.
+  The day's new items are all non-Iranian and were handled in the by-country
+  repo (release 2026.12.11.0630-dec11-kev-caspianraven, PR #196): Dec 9-10
+  CISA KEV sweep (NemesIIS, FortiManager FG-IR-26-290, PAN-OS SAML, IIS
+  path equivalence, TeamCity, F5 APM VDI) + Caspian Raven (Russia) +
+  APT10051 ZabLoader.
+- Carried forward: 157.20.182.75 attribution still unresolved (flagged
+  2026-11-23); Tier 2 IOC currency audit remains >90 days overdue across
+  both repos - priority for the next idle session.
+- This branch adopts v5.8.0 (#90) unchanged; supersedes draft PRs #51-#89.
+
 ### 2026-11-26 daily maintenance audit (no rule changes)
 
 - Validation on the v5.7.0 line: `suricata -T` exit 0 on
