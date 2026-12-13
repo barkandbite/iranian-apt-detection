@@ -78,8 +78,13 @@ All salvaged rules renumbered onto the line; supersedes #51–#89.
   Vite CVE-2026-140097 (KEV Dec-11), NemesIIS CVE-2026-142748 Sorry-
   ransomware update (Unit 42 Dec-12), Lazarus FlashHole salvage, DoNot
   APT-C-35 Bangladesh RTF campaign (India file).
-- Carried forward: 157.20.182.75 attribution still unresolved (flagged
-  2026-11-23); Tier 2 IOC currency audit remains >90 days overdue across
+- 157.20.182.75 spot-check (flagged 2026-11-23): still no direct ThreatFox/
+  OSINT listing for the IP itself, but its /24 (AS152485 HOSTER-AS-IN) is a
+  confirmed C2-dense block - ThreatFox lists 157.20.182.45 (botnet C2,
+  Dec-2025), .25 (AsyncRAT), .9/.18 (AsyncRAT) and .49 (Sliver; one of this
+  repo's own IOCs). No sign of reassignment to legitimate infrastructure:
+  keep the rule, attribution stays actor-generic pending vendor reporting.
+- Carried forward: Tier 2 IOC currency audit remains >90 days overdue across
   both repos - priority for the next idle session.
 - This branch adopts the #91 audit line (v5.8.0, #90) unchanged; supersedes
   draft PRs #51-#91.
