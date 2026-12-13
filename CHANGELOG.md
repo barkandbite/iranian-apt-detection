@@ -63,6 +63,27 @@ All salvaged rules renumbered onto the line; supersedes #51–#89.
 - Cross-repo parity: identical SID set with `bb-iran-suricata.rules`
   (534 SIDs, 1000039–2000657) on the by-country 2026-12-06 consolidation
 
+### 2026-12-13 daily maintenance audit (no rule changes)
+
+- Validation on the v5.8.0 line: `suricata -T` exit 0 on
+  `suricata/iranian-apt-detection.rules` (534 rules, Suricata 7.0.3, 0
+  warnings); `xmllint --noout` clean on all 26 Wazuh XML files.
+- Cross-repo parity verified with `bb-iran-suricata.rules` on the by-country
+  Dec-13 line: SID sets identical (534 SIDs, 1000039-2000657).
+- No Iranian-attributed intelligence in the 2026-12-11 -> 12-13 window.
+  CyberAv3ngers water/energy escalation reporting (Unit 42 TGR-STA-1128)
+  remains covered by the Danfoss AK-SM 800A set (SID 2000636-2000642). The
+  window's new items are all non-Iranian and were handled in the by-country
+  repo (release 2026.12.13.0620-dec13-donot-nemesiis-salvage, PR #198):
+  Vite CVE-2026-140097 (KEV Dec-11), NemesIIS CVE-2026-142748 Sorry-
+  ransomware update (Unit 42 Dec-12), Lazarus FlashHole salvage, DoNot
+  APT-C-35 Bangladesh RTF campaign (India file).
+- Carried forward: 157.20.182.75 attribution still unresolved (flagged
+  2026-11-23); Tier 2 IOC currency audit remains >90 days overdue across
+  both repos - priority for the next idle session.
+- This branch adopts the #91 audit line (v5.8.0, #90) unchanged; supersedes
+  draft PRs #51-#91.
+
 ### 2026-12-11 daily maintenance audit (no rule changes)
 
 - Validation on the v5.8.0 line: `suricata -T` exit 0 on
