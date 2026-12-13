@@ -6,10 +6,10 @@ This directory contains Suricata IDS signatures for detecting Iranian APT networ
 ## Current Ruleset
 
 ### Canonical File: `iranian-apt-detection.rules`
-- **Version**: 4.0.24 (consolidated from v3.1, v3.2, v3.3 + ongoing updates)
-- **Last Updated**: 2026-08-14
-- **SID Range**: 1000039–2000572
-- **Total Rules**: 449 signatures
+- **Version**: 5.8.0 (consolidated from v3.1, v3.2, v3.3 + ongoing updates)
+- **Last Updated**: 2026-12-06
+- **SID Range**: 1000039–2000657
+- **Total Rules**: 534 signatures
 - **Zero duplicate SIDs**
 - **Requires**: Suricata 7.0+
 
@@ -41,6 +41,11 @@ This directory contains Suricata IDS signatures for detecting Iranian APT networ
 | 2000562–2000563 | 2 | Cavern HollowGraph M365 Graph-API C2 + DNS-tunnel credential refresh (cloudlanecdn.com) |
 | 2000564–2000566 | 3 | CyberAv3ngers Schneider UMAS + Siemens S7comm ICS tampering (CISA AA26-097A) |
 | 2000567–2000572 | 6 | MuddyWater Operation Olalampo: GhostBackDoor French-language API C2, HTTP_VIP, PatchAgent |
+| 2000573–2000635 | 63 | Sept–Nov 2026 chain: RustyWater behavioral, Mirage Kitten NodeRabbit/PollCat, Nimbus Manticore MiniFast, CHOSEN BRICK/HEAVYGRAM, Darkcomp TLS, DinDoor Teams-vishing, Olalampo delta, Blinder Tunnel CL-STA-1178, FilthyFeline, SimpleHelp tax-lure campaign, DarkBlinders, RustyWater Protos annex, Prince of Persia rebuild (see CHANGELOG v4.0.25–v5.7.0) |
+| 2000636–2000642 | 7 | CyberAv3ngers/Shahid Kaveh Danfoss AK-SM 800A refrigeration ICS campaign (CISA KEV 2026-11-25, Claroty Team82, DomainTools DTI) |
+| 2000643–2000653 | 11 | Volant Manticore: Homa framework, VBA backdoor, KuboShell IPFS C2, NetLock RMM staging, campaign infra (Check Point Nov 2026) |
+| 2000654–2000656 | 3 | HEAVYGRAM Telegram-C2 delta: bot check-in, Vultr PUT exfil, sendPhoto screenshot-stream rate |
+| 2000657 | 1 | Infy Foudre DGA .space TLD delta (Semperis) |
 
 ### Threat Group Coverage
 
