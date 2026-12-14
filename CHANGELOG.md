@@ -63,6 +63,29 @@ All salvaged rules renumbered onto the line; supersedes #51–#89.
 - Cross-repo parity: identical SID set with `bb-iran-suricata.rules`
   (534 SIDs, 1000039–2000657) on the by-country 2026-12-06 consolidation
 
+### 2026-12-14 daily maintenance audit (no rule changes)
+
+- Validation on the v5.8.0 line: `suricata -T` exit 0 on
+  `suricata/iranian-apt-detection.rules` (534 rules, Suricata 7.0.3, 0
+  warnings).
+- Cross-repo parity verified with `bb-iran-suricata.rules` on the by-country
+  Dec-14 line: SID sets identical (534 SIDs, 1000039-2000657).
+- No Iranian-attributed intelligence in the 2026-12-13 -> 12-14 window.
+  The window's new items are all non-Iranian and were handled in the
+  by-country repo (release 2026.12.14.0606-dec14-mops-plumecastle, PR #199):
+  Mops Stealer GitHub campaign (Socket Dec-9), PLUME CASTLE SharePoint
+  AddGallery.aspx variant (GTIG Dec-10), Guardz CVE-2026-105519 NemesIIS
+  post-exploitation IOCs (Dec-13).
+- Tier 2 IOC rotation (partial): 194.11.246.101 and 45.80.148.195 spot-
+  checked via OSINT search - no direct ThreatFox/VT listing surfaced either
+  way, and no evidence of reassignment to legitimate infrastructure. A
+  neighboring IP in 45.80.149.0/24 shows 5 threat reports (SOCRadar), so the
+  block remains suspect. Keep both rules; verify via VirusTotal/AbuseIPDB
+  API when key-based lookup is available. Remaining rotation (157.20.182.49,
+  domains, TLS cert subjects) still >90 days overdue - carry as priority.
+- This branch adopts the #92 audit line (v5.8.0, #90) unchanged; supersedes
+  draft PRs #51-#92.
+
 ### 2026-12-13 daily maintenance audit (no rule changes)
 
 - Validation on the v5.8.0 line: `suricata -T` exit 0 on
