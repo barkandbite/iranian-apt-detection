@@ -30,6 +30,7 @@ iranian-apt-detection/
 │   ├── 0933-iranian-apt-october2026-blindertunnel.xml # Oct 2026 Blinder Tunnel (CL-STA-1178) host indicators
 │   ├── 0934-iranian-apt-november2026-simplehelp-campaign.xml # Nov 2026 SimpleHelp tax-lure campaign
 │   ├── 0935-iranian-apt-december2026-volantmanticore.xml # Dec 2026 Volant Manticore host indicators
+│   ├── 0936-iranian-apt-december2026-randapp.xml # Dec 2026 RandApp/DotNetAgent/umpdc host indicators
 │   └── README.md                                     # Wazuh rules documentation
 │
 ├── configurations/
@@ -122,8 +123,9 @@ iranian-apt-detection/
 - **101591-101595**: Suspected MuddyWater Israel Tax Authority SimpleHelp campaign — tax-lure executables, SimpleHelp/JWrapper artifacts, campaign infrastructure (0934)
 - **101596**: DarkBlinders StarkMeet install directory (0933 annex)
 - **101597-101601**: Volant Manticore host indicators — KuboShell MAC-named output, Homa/VBA output artifacts, AccessVBOM tamper, Install-Remotely.ps1 RMM staging (0935)
+- **101602-101608**: RandApp campaign host indicators — DotNetAgent LaunchAgent/binary on macOS, umpdc.dll/comdll.dll ProgramData drops, COM-hijack CLSID, "Check System Updates" task, ClickFix t.ps1 stager (0936)
 
-### Suricata SID Ranges (1000039-2000657)
+### Suricata SID Ranges (1000039-2000670)
 - **1000039-2000014**: CVE exploitation signatures
 - **2000015-2000030**: C2 infrastructure, post-exploitation, exfiltration
 - **2000031-2000050**: Reconnaissance, web shells, ICS/SCADA, correlation
@@ -152,6 +154,8 @@ iranian-apt-detection/
 - **2000538-2000549**: Screening Serpens (UNC1549) MiniUpdate + MiniJunk V2 Azure C2 (Unit 42)
 - **2000550-2000552**: CVE-2025-34291 Langflow CORS bypass + RCE (CISA KEV, MuddyWater)
 - **2000553-2000561**: Cavern Manticore modular C2 framework — domains, X-User-token beacon, x-db-* SQL module headers, cac.aspx webshell, /socket WebSocket (Check Point July 2026)
+- **2000562-2000657**: v4.0.23–v5.8.0 additions — see CHANGELOG (Volant Manticore, HEAVYGRAM, Danfoss AK-SM 800A ICS, SimpleHelp tax-lure, DarkBlinders, Olalampo, Blinder Tunnel, Prince of Persia rebuild, Infy Foudre DGA delta)
+- **2000658-2000670**: RandApp campaign — fake CBS News/Atlantic Council ClickFix lures, DotNetAgent macOS + umpdc.dll Windows backdoors (Iru Dec 2026, v5.9.0)
 
 ## File Naming Conventions
 

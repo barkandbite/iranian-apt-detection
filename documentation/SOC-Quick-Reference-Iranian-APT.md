@@ -288,6 +288,14 @@ grep "Iranian APT" /var/log/suricata/fast.log | cut -d'"' -f2 | sort | uniq -c
 - Exchange server compromise
 - Mass credential theft suspected
 
+### RandApp campaign (Dec 2026, v5.9.0) — Key Indicators
+_Iru Research 2026-12-17. Suspected Iran-nexus (moderate confidence) espionage vs think-tank fellows, academics, former officials. Fake CBS News guest-invitation form (`cbsnews[.]date`, since Jul 2026) and fake Atlantic Council meeting portals (`meet.atlanticcouncil[.]co` / `.live`). The real institutions were NOT breached. SIDs 2000658-2000670, Wazuh 101602-101608 (0936)._
+- **Lure flow**: Cloudflare-style check -> `:7443/isvfied/<os>` -> `:3443/calendar` -> ClickFix paste-and-run -> `:7443/setvfied/mac|win` install confirmation (SID 2000663 is port-agnostic)
+- **macOS**: curl saves RandApp as `~/app`; DotNetAgent persists via LaunchAgent `com.updatechecker.myrandapp`, polls `/edr/path[GCDU]/<host-id>` every 60-120s with mismatched UA `rv:109.0` + `Firefox/120.0`
+- **Windows**: Run-box command copies stager from Chrome File System storage to `t.ps1`; umpdc.dll in `C:\ProgramData` polls `/scf/api/relay/` via "Check System Updates" task (5 min), exits after one cycle; truncated UA `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36` (nothing after 537.36) + static `Cookie: xyt`
+- **C2**: `politicsurvey[.]com` (89.117.0[.]134), `politicrand[.]org` / `cbsnews[.]date` (95.164.93[.]127), portals on 77.239.120[.]155. Fallback domains `a-d` + base name were UNREGISTERED at publication — any resolution of e.g. `bpoliticsurvey[.]com` is high-signal (SID 2000660)
+- **Response**: image host; check Chrome File System storage for the `#target file` stager; hunt LaunchAgent/scheduled-task persistence fleet-wide; named-institution staff are the target demographic — notify security teams of exposed fellows/officials
+
 ## Additional Resources
 
 - CISA Advisory: https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-241a

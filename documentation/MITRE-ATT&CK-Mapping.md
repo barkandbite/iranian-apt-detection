@@ -330,3 +330,14 @@
 
 ### Infy / Prince of Persia Delta (Semperis)
 - **T1568.002 - Dynamic Resolution: DGA**: SID 2000657 (Foudre 8-char .space TLD)
+
+### RandApp Campaign (Iru Research, Dec 2026, v5.9.0)
+- **T1583.001 - Acquire Infrastructure: Domains**: SIDs 2000658-2000661 (atlanticcouncil.co/.live, cbsnews.date lookalikes; politicsurvey.com/politicrand.org C2 + fallback prefixes)
+- **T1566.002 - Phishing: Spearphishing Link**: SIDs 2000658-2000659 (fake guest-invitation form / meeting portal lures)
+- **T1204.004 - User Execution: Malicious Copy and Paste**: SID 2000663 (isvfied/setvfied ClickFix verification callbacks); Wazuh 101607 (t.ps1 Run-box stager)
+- **T1105 - Ingress Tool Transfer**: SIDs 2000664-2000665 (/RandApp fetch, tgv/vfffv .t/.b staging); Wazuh 101603, 101608
+- **T1071.001 - Application Layer Protocol: Web**: SIDs 2000666-2000670 (DotNetAgent /edr/path verbs, umpdc /scf/api verbs, mismatched rv:109+Firefox/120 UA, truncated AppleWebKit UA, static xyt cookie)
+- **T1008 - Fallback Channels**: SID 2000660-2000661 ([a-z]-prefixed fallback C2 domains)
+- **T1543.001 - Create or Modify System Process: Launch Agent**: Wazuh 101602 (com.updatechecker.myrandapp)
+- **T1546.015 - Event Triggered Execution: Component Object Model Hijacking**: Wazuh 101605 (CLSID {58FB76B9-AC85-4E55-AC04-427593B1D060})
+- **T1053.005 - Scheduled Task**: Wazuh 101606 ("Check System Updates" -> DataExchangeHost.exe)

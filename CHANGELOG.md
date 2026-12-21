@@ -7,6 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.9.0] - 2026-12-21
+
+RandApp campaign coverage plus a lint-convention cleanup of the v5.8.0
+salvage block. Mirrored into the by-country distribution's
+`bb-iran-suricata.rules` the same day (parity verified, 547 rules both sides).
+
+### Added
+- **RandApp campaign — suspected Iranian espionage vs think tanks, academics
+  and former officials** (SID 2000658–2000670, 13 rules; Iru Research
+  2026-12-17, Iran state nexus assessed at moderate confidence). Fake CBS News
+  guest-invitation forms (`cbsnews[.]date`, active since July 2026) and fake
+  Atlantic Council meeting portals (`meet.atlanticcouncil[.]co`/`.live`)
+  deliver ClickFix paste-and-run chains: macOS RandApp downloader →
+  DotNetAgent (.NET NativeAOT backdoor); Windows t.ps1 stager → umpdc.dll
+  native backdoor with comdll.dll COM hijack. Coverage: lure/C2 domain DNS +
+  TLS SNI (including the single-letter fallback-prefix domains the agents
+  generate, unregistered at publication — alerts on future registration by
+  design), infrastructure IPs, `/isvfied/`–`/setvfied/` victim-verification
+  callback, `/RandApp` and `/tgv|vfffv/*.t|.b` payload staging, DotNetAgent
+  `/edr/path[GCDU]/` and umpdc `/scf/api/*` C2 verb paths, mismatched
+  `rv:109.0`+`Firefox/120.0` UA, truncated `AppleWebKit/537.36` UA, and the
+  static `xyt` cookie marker.
+- **Wazuh host indicators** `wazuh-rules/0936-iranian-apt-december2026-randapp.xml`
+  (rule IDs 101602–101608): LaunchAgent `com.updatechecker.myrandapp`,
+  `updatecheckerApp/myrandapp` binary, ProgramData drops (umpdc.dll,
+  comdll.dll, aa.xml, DataExchangeHost.exe), COM-hijack CLSID
+  `{58FB76B9-AC85-4E55-AC04-427593B1D060}`, "Check System Updates" scheduled
+  task, ClickFix `#target file`/t.ps1 stager, `~/app` + `/tmp/updatechecker.*`.
+
+### Changed
+- Normalized 22 v5.8.0-era rule msgs (SID 2000636–2000657) to the
+  `Bark&Bite IRANIAN-APT` lint convention (rev bumped; detection content
+  unchanged). `tools/lint-rules.py` now reports zero errors.
+- `tests/test_suricata_rules.py::test_rule_count` updated from the stale 489
+  to the current 547.
+
 ## [5.8.0] - 2026-12-06
 
 December 2026 consolidation: adopts the v5.7.0 line (#85) and salvages the

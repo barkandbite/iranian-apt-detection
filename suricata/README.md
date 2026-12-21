@@ -8,8 +8,8 @@ This directory contains Suricata IDS signatures for detecting Iranian APT networ
 ### Canonical File: `iranian-apt-detection.rules`
 - **Version**: 5.8.0 (consolidated from v3.1, v3.2, v3.3 + ongoing updates)
 - **Last Updated**: 2026-12-06
-- **SID Range**: 1000039–2000657
-- **Total Rules**: 534 signatures
+- **SID Range**: 1000039–2000670
+- **Total Rules**: 547 signatures
 - **Zero duplicate SIDs**
 - **Requires**: Suricata 7.0+
 
@@ -46,6 +46,7 @@ This directory contains Suricata IDS signatures for detecting Iranian APT networ
 | 2000643–2000653 | 11 | Volant Manticore: Homa framework, VBA backdoor, KuboShell IPFS C2, NetLock RMM staging, campaign infra (Check Point Nov 2026) |
 | 2000654–2000656 | 3 | HEAVYGRAM Telegram-C2 delta: bot check-in, Vultr PUT exfil, sendPhoto screenshot-stream rate |
 | 2000657 | 1 | Infy Foudre DGA .space TLD delta (Semperis) |
+| 2000658–2000670 | 13 | RandApp campaign (Iru Dec-17): fake CBS News/Atlantic Council ClickFix lures, DotNetAgent macOS + umpdc.dll Windows backdoors — lure/C2 DNS+SNI incl. fallback prefixes, infra IPs, isvfied/setvfied callback, /RandApp + tgv/vfffv staging, /edr/path + /scf/api C2 verbs, mismatched/truncated UA, xyt cookie |
 
 ### Threat Group Coverage
 
