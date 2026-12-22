@@ -5,6 +5,41 @@ All notable changes to the Iranian APT Detection Rules project will be documente
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.26] - 2026-12-22
+
+### Added — CL-STA-1178 "Blinder Tunnel" network rules (SID 2000576–2000577)
+
+Unit 42 (December 2026) detailed an Iranian-nexus cluster (low-confidence
+overlaps with Screening Serpens/UNC1549 and Agent Serpens/APT35) delivering
+trojanized coding challenges via a fake Dubai Airports careers portal.
+Chain: MSBuild-compiled .csproj → ShelbyLoader V2 (AppDomainManager hijack,
+ETW disabled) → GitHub-API C2 (`github.com/peakyblinders-tm`, 63-second
+beacon, `Lic.txt`/`Inf.txt` tasking) → Blackwood implant with Chisel reverse
+SOCKS5 tunneling.
+
+- **SID 2000576** — DNS lookups for the campaign's phishing/lure domains
+  (`cloud.g-drive.cam`, `googeldrive.cam`, `drivegoogel.cam`,
+  `googelmeet.online`, `meetonline.cam`, `asdfafadafg.online`).
+- **SID 2000577** — Outbound connections to Blackwood C2/staging IPs
+  (91.107.156.29, 87.248.129.239, 65.109.214.145, 38.180.136.127 —
+  attribution verified 2026-12-22).
+- The Chisel handshake itself is already covered by the generic
+  "Chisel reverse proxy beacon" rule; the ShelbyLoader GitHub-API C2 rides
+  TLS to `api.github.com` and is not SNI-distinguishable, so host-side
+  coverage was added instead (below).
+
+### Added — Wazuh host-side rules (101545–101548)
+
+New file `wazuh-rules/0925-iranian-apt-december2026-blindertunnel.xml`:
+
+- **101545** — Run-key value `MicrosoftRuntime` created (ShelbyLoader persistence).
+- **101546** — `RuntimeBroker.exe` written under
+  `%LOCALAPPDATA%\Microsoft\RuntimeBrokers` (masquerade; legit copy lives in System32).
+- **101547** — `RuntimeBroker.exe.config` written — AppDomainManager-hijack
+  artifact (sets `appDomainManagerType`, disables ETW).
+- **101548** — MSBuild compiling a `.csproj` from a user-writable path
+  (trojanized coding-challenge execution, T1127.001).
+
 ## [4.0.25] - 2026-08-20
 
 ### Added — MuddyWater RustyWater behavioral rules (SID 2000573–2000575)

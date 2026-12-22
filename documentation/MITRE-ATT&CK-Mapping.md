@@ -234,3 +234,24 @@
 ### Defense Evasion
 - **T1574.002 - DLL Side-Loading**: Wazuh 101528 (WinDirStat.exe loading trojanized uxtheme.dll from non-system path)
 - **T1036.005 - Match Legitimate Name or Location**: Wazuh 101529 (execution from C:\ProgramData\WinDir\ masquerade directory), SID 2000553 (google.com.hospitalinstallation.com visual-obfuscation subdomain)
+
+---
+
+## December 2026 Additions — CL-STA-1178 "Blinder Tunnel" (Unit 42)
+
+### Initial Access
+- **T1566.002 - Spearphishing Link**: SID 2000576 (fake Dubai Airports careers portal / Google-lookalike lure domains: cloud.g-drive.cam, googeldrive.cam, drivegoogel.cam, googelmeet.online, meetonline.cam, asdfafadafg.online)
+
+### Execution
+- **T1127.001 - Trusted Developer Utilities: MSBuild**: Wazuh 101548 (MSBuild compiling trojanized coding-challenge .csproj from a user-writable path)
+
+### Persistence / Defense Evasion
+- **T1547.001 - Registry Run Keys**: Wazuh 101545 (Run-key value "MicrosoftRuntime")
+- **T1574.014 - AppDomainManager Hijacking**: Wazuh 101546-101547 (RuntimeBroker.exe copy under %LOCALAPPDATA%\Microsoft\RuntimeBrokers + .exe.config setting appDomainManagerType)
+- **T1562.006 - Indicator Blocking (ETW)**: Wazuh 101547 (etwEnable=false in hijack config)
+- **T1036.005 - Match Legitimate Name or Location**: Wazuh 101546 (RuntimeBroker masquerade)
+
+### Command and Control
+- **T1102.002 - Web Service: Bidirectional Communication**: ShelbyLoader V2 GitHub-API C2 (github.com/peakyblinders-tm, Lic.txt/Inf.txt tasking, GitHub Issues fallback) — TLS-opaque; detected host-side via 101545-101547
+- **T1095 / T1571 - Non-Application Layer / Non-Standard Port**: SID 2000577 (Blackwood C2/staging IPs 91.107.156.29, 87.248.129.239, 65.109.214.145, 38.180.136.127)
+- **T1572 - Protocol Tunneling**: Blackwood Chisel reverse SOCKS5 — covered by existing generic Chisel beacon rule

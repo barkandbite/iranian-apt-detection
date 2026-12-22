@@ -1,0 +1,52 @@
+<!--
+  Wazuh rules for CL-STA-1178 "Blinder Tunnel" (Unit 42, December 2026).
+  Iranian-nexus cluster delivering trojanized coding challenges (fake Dubai
+  Airports careers portal). Chain: MSBuild compiles a malicious .csproj ->
+  ShelbyLoader V2 loaded via AppDomainManager hijack (RuntimeBroker.exe copy
+  under %LOCALAPPDATA%\Microsoft\RuntimeBrokers with an .exe.config that sets
+  appDomainManagerType and disables ETW) -> GitHub-API C2 -> Blackwood/Chisel.
+  Network indicators live in suricata/iranian-apt-detection.rules
+  (SID 2000576-2000577).
+-->
+<group name="iranian_apt,cl_sta_1178,blinder_tunnel,december2026,">
+
+  <rule id="101545" level="13">
+    <if_group>sysmon_event_13</if_group>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\CurrentVersion\\Run\\MicrosoftRuntime$</field>
+    <description>Blinder Tunnel ShelbyLoader V2 persistence: Run key value "MicrosoftRuntime" created.</description>
+    <mitre>
+      <id>T1547.001</id>
+    </mitre>
+  </rule>
+
+  <rule id="101546" level="13">
+    <if_sid>592</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\AppData\\Local\\Microsoft\\RuntimeBrokers\\RuntimeBroker\.exe$</field>
+    <description>Blinder Tunnel ShelbyLoader V2 staging: RuntimeBroker.exe copied under %LOCALAPPDATA%\Microsoft\RuntimeBrokers (legitimate RuntimeBroker lives in System32).</description>
+    <mitre>
+      <id>T1574.014</id>
+      <id>T1036.005</id>
+    </mitre>
+  </rule>
+
+  <rule id="101547" level="14">
+    <if_group>sysmon_event_11</if_group>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)\\RuntimeBroker\.exe\.config$</field>
+    <description>Blinder Tunnel AppDomainManager hijack artifact: RuntimeBroker.exe.config written (sets appDomainManagerType, disables ETW via etwEnable=false).</description>
+    <mitre>
+      <id>T1574.014</id>
+      <id>T1562.006</id>
+    </mitre>
+  </rule>
+
+  <rule id="101548" level="12">
+    <if_sid>60103,60104</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\msbuild\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\\(Users|Downloads|Temp)\\.+\.csproj</field>
+    <description>MSBuild compiling a .csproj from a user-writable path - Blinder Tunnel trojanized coding-challenge execution (T1127.001).</description>
+    <mitre>
+      <id>T1127.001</id>
+    </mitre>
+  </rule>
+
+</group>
