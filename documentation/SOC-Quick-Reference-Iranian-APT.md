@@ -209,3 +209,17 @@ grep "Iranian APT" /var/log/suricata/fast.log | cut -d'"' -f2 | sort | uniq -c
 - MITRE ATT&CK: https://attack.mitre.org/groups/
 - Wazuh Rules: https://documentation.wazuh.com/current/user-manual/ruleset/
 - Suricata Rules: https://suricata.readthedocs.io/en/latest/rules/
+---
+
+## December 2026 IOC Addendum — CL-STA-1178 "Blinder Tunnel" (Unit 42)
+
+**Lure/phishing domains (SID 2000576):** cloud.g-drive[.]cam, googeldrive[.]cam, drivegoogel[.]cam, googelmeet[.]online, meetonline[.]cam, asdfafadafg[.]online
+
+**C2 / staging IPs (SID 2000577):** 91.107.156[.]29 (Chisel reverse-SOCKS endpoint, Hetzner), 87.248.129[.]239 (Blackwood archive C2, Iranian ISP), 65.109.214[.]145 (archive C2 + credential harvest :8080), 38.180.136[.]127 (phishing staging)
+
+**Host artifacts (Wazuh 101545-101548):**
+- Registry: `HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run\MicrosoftRuntime`
+- File: `%LOCALAPPDATA%\Microsoft\RuntimeBrokers\RuntimeBroker.exe` (+ `.exe.config` with `appDomainManagerType` / `etwEnable=false`)
+- Process: msbuild.exe compiling a `.csproj` from Users/Downloads/Temp
+
+**Hunting notes:** ShelbyLoader V2 beacons to api.github.com every 63s (repo `peakyblinders-tm/myLic`, files `{machineId}/Lic.txt` and `Inf.txt`); falls back to GitHub Issues search with a yyyymmdd date string when its PAT is revoked. Victim machineId = first 16 hex chars of SHA-256("Peaky Blinders 2.1" + machine fingerprint). Review GitHub egress logs for repeated 63-second-cadence API polling from non-developer hosts.
