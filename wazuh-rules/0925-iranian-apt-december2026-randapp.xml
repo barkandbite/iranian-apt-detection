@@ -1,0 +1,66 @@
+<!--
+  Wazuh rules for the suspected-Iranian RandApp / DotNetAgent espionage
+  campaign (Iru, December 2026). Fake Atlantic Council / CBS News portals
+  deliver a macOS .NET backdoor (DotNetAgent, masquerading as an update
+  checker) via ClickFix paste lures, and a Windows C++ backdoor (umpdc.dll)
+  persisted through COM hijacking and a 5-minute scheduled task. Host
+  indicators cover the macOS LaunchAgent, the Windows ProgramData module
+  drops, the "Check System Updates" scheduled task, and the hijacked CLSID.
+  Network-side pairing: Suricata SID 2000576-2000586.
+  Ref: iru.com/blog/randapp-iranian-espionage-campaign
+-->
+<group name="iranian_apt,randapp,dotnetagent,december2026,">
+
+  <!-- macOS: RandApp LaunchAgent persistence (FIM on ~/Library/LaunchAgents) -->
+  <rule id="101545" level="12">
+    <if_sid>554,550</if_sid>
+    <field name="file" type="pcre2">(?i)com\.updatechecker\.myrandapp\.plist$</field>
+    <description>RandApp/DotNetAgent macOS LaunchAgent persistence plist created or modified (com.updatechecker.myrandapp).</description>
+    <mitre>
+      <id>T1543.001</id>
+    </mitre>
+  </rule>
+
+  <!-- macOS: DotNetAgent install path under Application Support -->
+  <rule id="101546" level="12">
+    <if_sid>554,550</if_sid>
+    <field name="file" type="pcre2">(?i)Library/Application Support/updatecheckerApp/myrandapp</field>
+    <description>RandApp/DotNetAgent macOS backdoor binary dropped under ~/Library/Application Support/updatecheckerApp/.</description>
+    <mitre>
+      <id>T1105</id>
+      <id>T1036.005</id>
+    </mitre>
+  </rule>
+
+  <!-- Windows: backdoor module drops in ProgramData -->
+  <rule id="101547" level="13">
+    <if_sid>592</if_sid>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)\\ProgramData\\(umpdc\.dll|comdll\.dll|aa\.xml|DataExchangeHost\.exe)$</field>
+    <description>RandApp Windows backdoor component written to C:\ProgramData (umpdc.dll / comdll.dll / aa.xml / DataExchangeHost.exe).</description>
+    <mitre>
+      <id>T1105</id>
+      <id>T1036.005</id>
+    </mitre>
+  </rule>
+
+  <!-- Windows: "Check System Updates" scheduled task registration -->
+  <rule id="101548" level="13">
+    <if_sid>60103,60104</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)schtasks.+(/create|/Create).+Check System Updates</field>
+    <description>RandApp Windows persistence: scheduled task "Check System Updates" registered (5-minute C2 poll).</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+  </rule>
+
+  <!-- Windows: COM hijack of CLSID {58FB76B9-AC85-4E55-AC04-427593B1D060} -->
+  <rule id="101549" level="14">
+    <if_sid>594,597</if_sid>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\Software\\Classes\\CLSID\\\{58FB76B9-AC85-4E55-AC04-427593B1D060\}\\InprocServer32</field>
+    <description>RandApp Windows persistence: COM hijacking of CLSID {58FB76B9-AC85-4E55-AC04-427593B1D060} InprocServer32 (HKCU).</description>
+    <mitre>
+      <id>T1546.015</id>
+    </mitre>
+  </rule>
+
+</group>

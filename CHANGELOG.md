@@ -5,6 +5,43 @@ All notable changes to the Iranian APT Detection Rules project will be documente
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.26] - 2026-12-25
+
+### Added — Suspected-Iranian RandApp / DotNetAgent espionage campaign (SID 2000576–2000586)
+
+Iru (Dec 2026) profiled a suspected Iranian-nexus espionage campaign using
+fake **Atlantic Council** (`atlanticcouncil.co` / `.live`) and **CBS News**
+(`cbsnews.date`) portals with ClickFix paste lures to deliver a macOS .NET
+backdoor (**DotNetAgent**, masquerading as an update checker) and a Windows
+C++ backdoor (**umpdc.dll**) persisted through COM hijacking. Targets:
+think-tank fellows, academics, former officials. Iran nexus assessed at
+moderate confidence; no named group.
+
+- **SID 2000576–2000579** — DNS lure/C2 domain rules. `endswith` matching
+  also catches the implant's letter-prefixed fallback domains
+  (`apoliticsurvey.com` … `dpoliticsurvey.com`).
+- **SID 2000580** — macOS C2 path schema `/edr/path[GCDU]/<hostid>`
+  (behavioral; zero VT URL records for `/edr/` paths).
+- **SID 2000581** — Windows C2 path schema `/scf/api/(relay|str|dtf|ut_cf)/`.
+- **SID 2000582** — ClickFix `isvfied`/`setvfied` verification callbacks.
+- **SID 2000583** — Beacon fingerprint: hardcoded Firefox UA with mismatched
+  rv token (`rv:109.0` + `Firefox/120.0`) plus static 3-byte `xyt` cookie.
+- **SID 2000584–2000585** — Hardcoded stager filename fetches (`file2.t`,
+  `comdll.b`).
+- **SID 2000586** — TLS SNI pcre covering the full
+  `[a-z]?politic(survey.com|rand.org)` fallback family.
+
+### Added — Wazuh host-side parity rules (101545–101549)
+
+New file `wazuh-rules/0925-iranian-apt-december2026-randapp.xml`:
+
+- **101545** — macOS LaunchAgent `com.updatechecker.myrandapp.plist`.
+- **101546** — macOS install path `~/Library/Application Support/updatecheckerApp/myrandapp`.
+- **101547** — Windows module drops in `C:\ProgramData` (`umpdc.dll`,
+  `comdll.dll`, `aa.xml`, `DataExchangeHost.exe`).
+- **101548** — Scheduled task "Check System Updates" (5-minute C2 poll).
+- **101549** — COM hijack of CLSID `{58FB76B9-AC85-4E55-AC04-427593B1D060}`.
+
 ## [4.0.25] - 2026-08-20
 
 ### Added — MuddyWater RustyWater behavioral rules (SID 2000573–2000575)

@@ -2292,3 +2292,59 @@ alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT Mudd
 alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT MuddyWater RustyWater X-Rw-Id Task Poll 2026"; flow:to_server,established; http.method; content:"GET"; http.uri; content:"/rw/task"; fast_pattern; nocase; http.header_names; content:"X-Rw-Id"; nocase; threshold:type limit, track by_src, count 1, seconds 600; reference:url,rescana.com/post/rustywater-iranian-muddywater-apt; reference:url,attack.mitre.org/techniques/T1071/001/; classtype:command-and-control; sid:2000574; rev:1; metadata:policy max-detect-ips drop, created_at 2026_08_20, updated_at 2026_08_20;)
 
 alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT MuddyWater RustyWater Gzipped Exfil /rw/upload 2026"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/rw/upload"; fast_pattern; nocase; http.header; content:"Content-Encoding: gzip"; nocase; http.user_agent; content:"reqwest/"; nocase; threshold:type limit, track by_src, count 1, seconds 900; reference:url,rescana.com/post/rustywater-iranian-muddywater-apt; reference:url,attack.mitre.org/techniques/T1041/; classtype:trojan-activity; sid:2000575; rev:1; priority:1; metadata:policy max-detect-ips drop, created_at 2026_08_20, updated_at 2026_08_20;)
+
+# ==========================================================================
+# 2026-12-25 - Suspected Iranian RandApp / DotNetAgent Espionage Campaign
+# (Iru, Dec 2026). Fake Atlantic Council and CBS News portals deliver a
+# macOS .NET backdoor (DotNetAgent/RandApp) via ClickFix paste lures and a
+# Windows C++ backdoor (umpdc.dll) persisted through COM hijacking. C2 uses
+# /edr/path{G,C,D,U}/ (macOS) and /scf/api/{relay,str,dtf,ut_cf}/ (Windows)
+# path schemas with letter-prefixed fallback domains ([a-d]politicsurvey...).
+# Attribution: Iran-nexus assessed at moderate confidence; no named group.
+# Ref: iru.com/blog/randapp-iranian-espionage-campaign (2026-12-08)
+# ==========================================================================
+
+# DotNetAgent December-build C2 domain, including the [a-d]-prefixed fallback
+# domains baked into the implant (apoliticsurvey.com ... dpoliticsurvey.com).
+# endswith also matches the letter-prefixed variants.
+alert dns $HOME_NET any -> any any (msg:"Bark&Bite - Suspected Iranian APT RandApp DotNetAgent C2 Domain politicsurvey.com DNS Query 2026"; dns.query; content:"politicsurvey.com"; nocase; endswith; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; reference:url,attack.mitre.org/techniques/T1071/001/; classtype:command-and-control; sid:2000576; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_25, updated_at 2026_12_25;)
+
+# DotNetAgent July-build C2 domain plus letter-prefixed fallbacks.
+alert dns $HOME_NET any -> any any (msg:"Bark&Bite - Suspected Iranian APT RandApp DotNetAgent C2 Domain politicrand.org DNS Query 2026"; dns.query; content:"politicrand.org"; nocase; endswith; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; classtype:command-and-control; sid:2000577; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_25, updated_at 2026_12_25;)
+
+# Atlantic Council lookalike lure/staging domains (legit org is .org).
+# Matches atlanticcouncil.co and atlanticcouncil.live apex + subdomains.
+alert dns $HOME_NET any -> any any (msg:"Bark&Bite - Suspected Iranian APT RandApp Atlantic Council Lookalike Lure Domain DNS Query 2026"; dns.query; content:"atlanticcouncil."; nocase; pcre:"/(^|\.)atlanticcouncil\.(co|live)$/i"; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; reference:url,attack.mitre.org/techniques/T1583/001/; classtype:social-engineering; sid:2000578; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_25, updated_at 2026_12_25;)
+
+# CBS News lookalike lure/staging domain (legit org is cbsnews.com).
+alert dns $HOME_NET any -> any any (msg:"Bark&Bite - Suspected Iranian APT RandApp CBS News Lookalike Lure Domain cbsnews.date DNS Query 2026"; dns.query; content:"cbsnews.date"; nocase; endswith; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; classtype:social-engineering; sid:2000579; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_25, updated_at 2026_12_25;)
+
+# DotNetAgent C2 path schema: /edr/pathG/<hostid> beacon+task fetch,
+# /edr/pathC|D|U/<hostid>/<taskid> for output/download/upload. Behavioral -
+# survives domain rotation. Iru notes /edr/ paths appear in zero VT URL records.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Suspected Iranian APT RandApp DotNetAgent /edr/path C2 URI Schema 2026"; flow:to_server,established; http.uri; content:"/edr/path"; fast_pattern; pcre:"/\/edr\/path[GCDU]\/[A-Za-z0-9]{8,}/"; threshold:type limit, track by_src, count 1, seconds 600; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; reference:url,attack.mitre.org/techniques/T1071/001/; classtype:command-and-control; sid:2000580; rev:1; priority:1; metadata:policy max-detect-ips drop, created_at 2026_12_25, updated_at 2026_12_25;)
+
+# Windows backdoor (umpdc.dll) C2 path schema: /scf/api/relay|str|dtf|ut_cf.
+# Behavioral - survives domain rotation.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Suspected Iranian APT RandApp Windows Backdoor /scf/api/ C2 URI Schema 2026"; flow:to_server,established; http.uri; content:"/scf/api/"; fast_pattern; pcre:"/\/scf\/api\/(relay|str|dtf|ut_cf)\//"; threshold:type limit, track by_src, count 1, seconds 600; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; classtype:command-and-control; sid:2000581; rev:1; priority:1; metadata:policy max-detect-ips drop, created_at 2026_12_25, updated_at 2026_12_25;)
+
+# ClickFix verification endpoints: GET /isvfied/<os> probe and /setvfied/mac|win
+# callback fired after the victim pastes and runs the staging command. Seen on
+# ports 7443/3443 but matched port-agnostic.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Suspected Iranian APT RandApp ClickFix Verification isvfied/setvfied Callback 2026"; flow:to_server,established; http.uri; content:"vfied/"; fast_pattern; pcre:"/\/(is|set)vfied\//"; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; reference:url,attack.mitre.org/techniques/T1204/004/; classtype:trojan-activity; sid:2000582; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_25, updated_at 2026_12_25;)
+
+# DotNetAgent beacon fingerprint: hardcoded Firefox UA with mismatched rv token
+# (rv:109.0 paired with Firefox/120.0 - real Firefox 120 reports rv:120.0)
+# plus the static 3-byte Cookie value "xyt". High-confidence combination.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Suspected Iranian APT RandApp DotNetAgent Mismatched Firefox UA + Static xyt Cookie Beacon 2026"; flow:to_server,established; http.user_agent; content:"rv:109.0) Gecko/20100101 Firefox/120.0"; fast_pattern; http.cookie; content:"xyt"; bsize:3; threshold:type limit, track by_src, count 1, seconds 600; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; classtype:command-and-control; sid:2000583; rev:1; priority:1; metadata:policy max-detect-ips drop, created_at 2026_12_25, updated_at 2026_12_25;)
+
+# Windows chain stager fetch: file2.t served from both cbsnews.date and
+# meet.atlanticcouncil.live. Filename is implant-hardcoded.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Suspected Iranian APT RandApp Windows Stager file2.t Download 2026"; flow:to_server,established; http.uri; content:"/file2.t"; fast_pattern; endswith; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; reference:url,attack.mitre.org/techniques/T1105/; classtype:trojan-activity; sid:2000584; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_25, updated_at 2026_12_25;)
+
+# Windows chain COM-hijack handler fetch: comdll.b used in both delivery chains.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Suspected Iranian APT RandApp COM Handler comdll.b Download 2026"; flow:to_server,established; http.uri; content:"/comdll.b"; fast_pattern; endswith; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; reference:url,attack.mitre.org/techniques/T1546/015/; classtype:trojan-activity; sid:2000585; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_25, updated_at 2026_12_25;)
+
+# TLS SNI coverage for both C2 families including any single-letter-prefixed
+# fallback domain generation (implant cycles a-d then e onward on failure).
+alert tls $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Suspected Iranian APT RandApp C2 TLS SNI politicsurvey/politicrand Fallback Family 2026"; flow:to_server,established; tls.sni; content:"politic"; pcre:"/(^|\.)[a-z]?politic(survey\.com|rand\.org)$/i"; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; classtype:command-and-control; sid:2000586; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_25, updated_at 2026_12_25;)
