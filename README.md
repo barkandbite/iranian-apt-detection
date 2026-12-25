@@ -1,6 +1,6 @@
 # Iranian APT Detection Rules
 
-[![Version](https://img.shields.io/badge/version-4.0.25-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-4.0.26-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![MITRE ATT&CK](https://img.shields.io/badge/MITRE%20ATT%26CK-v15-orange.svg)](documentation/MITRE-ATT&CK-Mapping.md)
 
@@ -15,6 +15,10 @@ Three concurrent Iranian campaigns targeting U.S. healthcare disclosed March 24:
 - **Handala/Void Manticore** wiped 200K+ Stryker devices via **Microsoft Intune MDM** abuse — no malware needed. Maryland EKG transmission went dark statewide. DOJ attributed; $10M reward.
 - **Pay2Key v3** (IRGC) hit unnamed U.S. healthcare org with **ChaCha20 + Curve25519** ransomware. Fake Avast AV bypass. **I2P C2** (not Tor). Purely destructive — no ransom demand.
 - **MuddyWater** exploiting **CVE-2025-59287** (Windows WSUS Deserialization RCE, CVSS 9.8) to pre-position on healthcare networks.
+
+## Recent Threats (v4.0.26)
+
+- **NEW (v4.0.26)**: **RandApp / DotNetAgent suspected-Iranian espionage campaign** (SID 2000576-2000586) — fake Atlantic Council (`atlanticcouncil.co`/`.live`) and CBS News (`cbsnews.date`) portals, ClickFix paste lure, macOS .NET backdoor + Windows COM-hijack backdoor. DNS/TLS rules cover the letter-prefixed fallback C2 family (`[a-d]politicsurvey.com` …); behavioral rules anchor the `/edr/path[GCDU]/` and `/scf/api/` C2 path schemas, the mismatched-Firefox-UA + static `xyt` cookie beacon, and hardcoded stager filenames. 5 new Wazuh host rules (101545-101549) in new `0925` file. Ref: Iru, 2026-12-08.
 
 ## Recent Threats (v4.0.25)
 

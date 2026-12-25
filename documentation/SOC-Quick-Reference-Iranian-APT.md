@@ -45,6 +45,18 @@ web27[.]info
 - **Registry**: Run keys for `VLC` or `WingetUI` pointing to non-standard paths
 - **Lure**: Fake Webex installer from `meetingapp[.]site/webexdownload`
 
+### RandApp / DotNetAgent (December 2026) — Key Indicators
+
+- **Lure domains**: `meet.atlanticcouncil.co`, `meet.atlanticcouncil.live`, `cbsnews.date` (legit orgs are `.org` / `cbsnews.com`)
+- **C2 domains**: `politicsurvey.com`, `politicrand.org` + single-letter-prefixed fallbacks (`apoliticsurvey.com` … )
+- **C2 IPs (historical/hunt)**: 89.117.0.134, 194.0.206.18, 95.164.93.127, 77.239.120.155
+- **C2 URI schemas**: `/edr/pathG|C|D|U/<hostid>` (macOS), `/scf/api/relay|str|dtf|ut_cf/` (Windows)
+- **Beacon fingerprint**: UA `rv:109.0 … Firefox/120.0` mismatch + static cookie `xyt`; 60–120 s poll jitter
+- **ClickFix callbacks**: `/isvfied/<os>`, `/setvfied/mac|win` on ports 7443/3443
+- **macOS host**: LaunchAgent `com.updatechecker.myrandapp`, `~/Library/Application Support/updatecheckerApp/myrandapp`
+- **Windows host**: `C:\ProgramData\umpdc.dll` / `comdll.dll` / `DataExchangeHost.exe`, schtask "Check System Updates", CLSID `{58FB76B9-AC85-4E55-AC04-427593B1D060}`
+- **Suricata**: SID 2000576-2000586 · **Wazuh**: 101545-101549
+
 ## Investigation Checklist
 
 ### When Alert Triggers:

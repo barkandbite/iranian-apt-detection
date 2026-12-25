@@ -234,3 +234,24 @@
 ### Defense Evasion
 - **T1574.002 - DLL Side-Loading**: Wazuh 101528 (WinDirStat.exe loading trojanized uxtheme.dll from non-system path)
 - **T1036.005 - Match Legitimate Name or Location**: Wazuh 101529 (execution from C:\ProgramData\WinDir\ masquerade directory), SID 2000553 (google.com.hospitalinstallation.com visual-obfuscation subdomain)
+
+---
+
+## December 2026 Additions — RandApp / DotNetAgent Suspected-Iranian Espionage (Iru)
+
+### Initial Access / Execution
+- **T1566.002 - Spearphishing Link**: SIDs 2000578-2000579 (fake Atlantic Council / CBS News lure domains)
+- **T1204.004 - Malicious Copy and Paste (ClickFix)**: SID 2000582 (isvfied/setvfied verification callbacks)
+
+### Resource Development
+- **T1583.001 - Acquire Infrastructure: Domains**: SIDs 2000576-2000579 (lookalike + survey-themed C2 domains)
+
+### Persistence
+- **T1543.001 - Launch Agent**: Wazuh 101545-101546 (com.updatechecker.myrandapp)
+- **T1546.015 - Component Object Model Hijacking**: Wazuh 101549 (CLSID {58FB76B9-AC85-4E55-AC04-427593B1D060}), SID 2000585 (comdll.b fetch)
+- **T1053.005 - Scheduled Task**: Wazuh 101548 ("Check System Updates")
+
+### Command and Control
+- **T1071.001 - Web Protocols**: SIDs 2000580-2000581, 2000583, 2000586 (/edr/path and /scf/api schemas, beacon fingerprint, TLS SNI family)
+- **T1008 - Fallback Channels**: SIDs 2000576-2000577, 2000586 (letter-prefixed fallback domain generation)
+- **T1105 - Ingress Tool Transfer**: SID 2000584 (file2.t stager fetch)
