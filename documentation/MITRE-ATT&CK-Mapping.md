@@ -234,3 +234,14 @@
 ### Defense Evasion
 - **T1574.002 - DLL Side-Loading**: Wazuh 101528 (WinDirStat.exe loading trojanized uxtheme.dll from non-system path)
 - **T1036.005 - Match Legitimate Name or Location**: Wazuh 101529 (execution from C:\ProgramData\WinDir\ masquerade directory), SID 2000553 (google.com.hospitalinstallation.com visual-obfuscation subdomain)
+
+---
+
+## December 2026 Additions — MuddyWater Atera RMM Abuse (TL-2026-7036)
+
+### Command and Control
+- **T1219 - Remote Access Software**: SID 2000578 (unsanctioned Atera agent cloud contact), Wazuh 101545–101547 (msiexec Atera install, AteraAgent service, RMM-spawned shells)
+
+### Initial Access / Delivery
+- **T1566.002 - Spearphishing Link**: SID 2000576 (freeupload.store payload host TLS SNI)
+- **T1105 - Ingress Tool Transfer**: SID 2000577 (.msi fetch from campaign file-hosting services: Egnyte/Onehub/filetransfer.io/freeupload.store/sync.com)

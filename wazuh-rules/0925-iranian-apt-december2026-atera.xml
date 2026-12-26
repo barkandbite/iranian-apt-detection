@@ -1,0 +1,44 @@
+<!--
+  Wazuh rules for the MuddyWater Atera Agent RMM-abuse campaign
+  (ThreatLinqs TL-2026-7036, IOCs updated 2026-11-28; TTP continuation of
+  HarfangLab's April 2024 reporting). MuddyWater delivers legitimate Atera
+  Agent MSI installers via file-hosting links and enrolls victims into
+  attacker-controlled free-trial Atera tenants, so there is no bespoke
+  malware binary - detection keys on Atera appearing where it is not the
+  sanctioned RMM. TUNING: suppress on hosts where Atera is approved.
+  Network-side pairing: Suricata SID 2000576-2000578.
+-->
+<group name="iranian_apt,muddywater,atera,rmm_abuse,december2026,">
+
+  <rule id="101545" level="10">
+    <if_sid>61603,61613</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)msiexec[^\r\n]{0,200}(?:atera|setup\.msi\?CustomerID=)</field>
+    <description>Atera Agent MSI installation via msiexec - MuddyWater abuses Atera trial tenants as first-stage RMM.</description>
+    <mitre>
+      <id>T1219</id>
+      <id>T1105</id>
+    </mitre>
+  </rule>
+
+  <rule id="101546" level="10">
+    <if_sid>18104,18106</if_sid>
+    <match>AteraAgent</match>
+    <description>AteraAgent Windows service installed - verify Atera is the sanctioned RMM for this host (MuddyWater TL-2026-7036).</description>
+    <mitre>
+      <id>T1543.003</id>
+      <id>T1219</id>
+    </mitre>
+  </rule>
+
+  <rule id="101547" level="12">
+    <if_sid>61603,61613</if_sid>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)\\AteraAgent(?:\.Agent)?\.exe$</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(cmd|powershell|pwsh|wscript|cscript|mshta)\.exe$</field>
+    <description>Atera Agent spawning an interactive shell or script interpreter - consistent with MuddyWater hands-on-keyboard use of a hijacked RMM tenant.</description>
+    <mitre>
+      <id>T1219</id>
+      <id>T1059</id>
+    </mitre>
+  </rule>
+
+</group>
