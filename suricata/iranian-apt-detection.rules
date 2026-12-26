@@ -2292,3 +2292,28 @@ alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT Mudd
 alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT MuddyWater RustyWater X-Rw-Id Task Poll 2026"; flow:to_server,established; http.method; content:"GET"; http.uri; content:"/rw/task"; fast_pattern; nocase; http.header_names; content:"X-Rw-Id"; nocase; threshold:type limit, track by_src, count 1, seconds 600; reference:url,rescana.com/post/rustywater-iranian-muddywater-apt; reference:url,attack.mitre.org/techniques/T1071/001/; classtype:command-and-control; sid:2000574; rev:1; metadata:policy max-detect-ips drop, created_at 2026_08_20, updated_at 2026_08_20;)
 
 alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT MuddyWater RustyWater Gzipped Exfil /rw/upload 2026"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/rw/upload"; fast_pattern; nocase; http.header; content:"Content-Encoding: gzip"; nocase; http.user_agent; content:"reqwest/"; nocase; threshold:type limit, track by_src, count 1, seconds 900; reference:url,rescana.com/post/rustywater-iranian-muddywater-apt; reference:url,attack.mitre.org/techniques/T1041/; classtype:trojan-activity; sid:2000575; rev:1; priority:1; metadata:policy max-detect-ips drop, created_at 2026_08_20, updated_at 2026_08_20;)
+
+# ==========================================================================
+# 2026-12-26 - MuddyWater Atera Agent RMM-as-first-stage campaign
+# Backported from barkbite-suricata-by-country (SID 2000576-2000578).
+# (ThreatLinqs TL-2026-7036, IOCs updated 2026-11-28; continuation of the
+# HarfangLab-documented TTP). Spearphishing links on file-hosting services
+# (Egnyte victim-themed subdomains, Onehub, filetransfer.io,
+# freeupload.store, sync.com) deliver Atera Agent MSI installers enrolled
+# to attacker trial accounts - no bespoke C2 needed. TUNING: SID 2000578
+# alerts on any Atera agent cloud contact; suppress per-host where Atera
+# is the sanctioned RMM.
+# ==========================================================================
+
+# freeupload.store is a low-reputation host rarely seen in enterprise
+# traffic - strong signal on SNI alone.
+alert tls $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT MuddyWater Payload Host freeupload.store TLS SNI 2026"; flow:to_server,established; tls.sni; content:"freeupload.store"; fast_pattern; threshold:type limit, track by_src, count 1, seconds 3600; reference:url,harfanglab.io/insidethelab/muddywater-rmm-campaign/; reference:url,attack.mitre.org/techniques/T1566.002/; classtype:trojan-activity; sid:2000576; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_26, updated_at 2026_12_26;)
+
+# MSI fetch from the campaign's file-hosting services (plaintext or
+# TLS-terminated HTTP visibility required).
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT MuddyWater Atera MSI Fetch From Campaign File-Hosting Service 2026"; flow:to_server,established; http.uri; content:".msi"; fast_pattern; nocase; http.host; pcre:"/(?:egnyte\.com|onehub\.com|filetransfer\.io|freeupload\.store|sync\.com)$/i"; threshold:type limit, track by_src, count 1, seconds 3600; reference:url,harfanglab.io/insidethelab/muddywater-rmm-campaign/; reference:url,attack.mitre.org/techniques/T1105/; classtype:trojan-activity; sid:2000577; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_26, updated_at 2026_12_26;)
+
+# Atera agent cloud enrollment/heartbeat. MuddyWater abuses free Atera
+# trials from compromised mailboxes; on networks without sanctioned Atera
+# any agent contact is suspect. Pair with host-side Wazuh 101545-101547.
+alert tls $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT MuddyWater Unsanctioned Atera RMM Agent Cloud Contact 2026"; flow:to_server,established; tls.sni; content:".atera.com"; fast_pattern; endswith; threshold:type limit, track by_src, count 1, seconds 86400; reference:url,harfanglab.io/insidethelab/muddywater-rmm-campaign/; reference:url,attack.mitre.org/techniques/T1219/; classtype:misc-activity; sid:2000578; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_26, updated_at 2026_12_26;)

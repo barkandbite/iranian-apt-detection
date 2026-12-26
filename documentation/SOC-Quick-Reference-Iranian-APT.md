@@ -202,6 +202,26 @@ grep "Iranian APT" /var/log/suricata/fast.log | cut -d'"' -f2 | sort | uniq -c
 - Exchange server compromise
 - Mass credential theft suspected
 
+## December 2026 — MuddyWater Atera RMM Abuse (TL-2026-7036)
+
+**TTP:** Spearphishing links on file-hosting services deliver legitimate
+Atera Agent MSI installers enrolled to attacker-controlled free-trial
+tenants. No bespoke malware — triage keys on Atera appearing where it is
+not the sanctioned RMM.
+
+**Watch for (Suricata 2000576–2000578, Wazuh 101545–101547):**
+- TLS SNI `freeupload.store` (strong signal, low-reputation host)
+- `.msi` downloads from Egnyte / Onehub / filetransfer.io / sync.com links
+  arriving by email
+- `AteraAgent` service installs or `*.atera.com` beacons on hosts with no
+  approved Atera deployment
+- Atera Agent spawning cmd/powershell — hands-on-keyboard via RMM tenant
+
+**Response:** Confirm with IT whether Atera is sanctioned for the host. If
+not: isolate, capture the MSI (tenant/CustomerID identifies the attacker
+account), hunt for follow-on tooling (Level RMM, SimpleHelp, PowerShell
+stagers are common MuddyWater follow-ups).
+
 ## Additional Resources
 
 - CISA Advisory: https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-241a

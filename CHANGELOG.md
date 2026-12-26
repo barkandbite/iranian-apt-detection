@@ -5,6 +5,42 @@ All notable changes to the Iranian APT Detection Rules project will be documente
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.26] - 2026-12-26
+
+### Added — MuddyWater Atera Agent RMM-abuse campaign (SID 2000576–2000578)
+
+ThreatLinqs TL-2026-7036 (IOCs updated 2026-11-28) tracks MuddyWater's
+continued use of legitimate Atera Agent RMM installers as a first-stage
+payload, delivered through spearphishing links on file-hosting services
+(victim-themed Egnyte subdomains, Onehub, filetransfer.io, freeupload.store,
+sync.com) and enrolled into attacker-controlled free-trial Atera tenants —
+no bespoke C2 infrastructure required. TTP continuation of HarfangLab's
+April 2024 reporting.
+
+- **SID 2000576** — TLS SNI `freeupload.store` (low-reputation payload host,
+  strong signal on SNI alone). Limit 1/3600s.
+- **SID 2000577** — `.msi` fetch from the campaign's file-hosting services
+  (requires plaintext or TLS-terminated HTTP visibility).
+- **SID 2000578** — Any Atera agent cloud contact (`*.atera.com` SNI).
+  **TUNING REQUIRED:** suppress per-host where Atera is the sanctioned RMM.
+  Limit 1/86400s per source.
+
+Backported from barkbite-suricata-by-country (private→public manual sync).
+
+### Added — Wazuh host-side parity rules (101545–101547)
+
+New file `wazuh-rules/0925-iranian-apt-december2026-atera.xml`:
+
+- **101545** — Atera Agent MSI installation via msiexec.
+- **101546** — `AteraAgent` Windows service installation.
+- **101547** — Atera Agent spawning cmd/powershell/wscript — hands-on-keyboard
+  activity through a hijacked RMM tenant.
+
+### Notes
+
+- Suricata ruleset: 452 → 455 rules; validated clean on Suricata 7.0.3.
+- Wazuh: 15 → 16 XML files, rule IDs now 100900–101547, zero duplicates.
+
 ## [4.0.25] - 2026-08-20
 
 ### Added — MuddyWater RustyWater behavioral rules (SID 2000573–2000575)
