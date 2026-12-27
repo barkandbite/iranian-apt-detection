@@ -7,6 +7,308 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.9.1] - 2026-12-27
+
+### Added — MuddyWater Atera RMM-abuse campaign (SID 2000671-2000672, Wazuh 101609-101611)
+
+Salvaged from stray PR #97 (which re-branched from the frozen pre-v5.x main
+and allocated SIDs 2000576-2000578 / Wazuh 101545-101547 already used by the
+consolidation line; re-numbered here). ThreatLinqs TL-2026-7036 (IOCs updated
+2026-11-28): MuddyWater delivers legitimate Atera Agent MSI installers via
+file-hosting links (Egnyte victim-themed subdomains, Onehub, filetransfer.io,
+freeupload.store, sync.com) and enrolls victims into attacker-controlled
+free-trial Atera tenants — no bespoke C2.
+
+- **SID 2000671** — freeupload.store payload-host TLS SNI
+- **SID 2000672** — Atera MSI fetch from the campaign's file-hosting services
+- PR #97's third rule (.atera.com SNI) dropped as a duplicate of existing
+  SID 2000260/2000353
+- **Wazuh 101609-101611** (new `0937` file) — msiexec Atera install,
+  AteraAgent service creation, Atera agent spawning shells
+- `test_rule_count` 547 → 549
+
+### Repository maintenance — stale-PR consolidation merged to main
+
+The v5.9.0 consolidation line (PR #94, superseding #51-#93) was merged to
+main, ending four months of main being frozen at v4.0.25 while daily
+sessions stacked drafts. Post-tip strays #95 (Blinder Tunnel — already in
+line as v5.3.0/v5.4.0), #96 and #98 (RandApp — already in line as v5.9.0)
+closed as superseded; #97 salvaged into this release.
+
+
+## [5.9.0] - 2026-12-21
+
+RandApp campaign coverage plus a lint-convention cleanup of the v5.8.0
+salvage block. Mirrored into the by-country distribution's
+`bb-iran-suricata.rules` the same day (parity verified, 547 rules both sides).
+
+### Added
+- **RandApp campaign — suspected Iranian espionage vs think tanks, academics
+  and former officials** (SID 2000658–2000670, 13 rules; Iru Research
+  2026-12-17, Iran state nexus assessed at moderate confidence). Fake CBS News
+  guest-invitation forms (`cbsnews[.]date`, active since July 2026) and fake
+  Atlantic Council meeting portals (`meet.atlanticcouncil[.]co`/`.live`)
+  deliver ClickFix paste-and-run chains: macOS RandApp downloader →
+  DotNetAgent (.NET NativeAOT backdoor); Windows t.ps1 stager → umpdc.dll
+  native backdoor with comdll.dll COM hijack. Coverage: lure/C2 domain DNS +
+  TLS SNI (including the single-letter fallback-prefix domains the agents
+  generate, unregistered at publication — alerts on future registration by
+  design), infrastructure IPs, `/isvfied/`–`/setvfied/` victim-verification
+  callback, `/RandApp` and `/tgv|vfffv/*.t|.b` payload staging, DotNetAgent
+  `/edr/path[GCDU]/` and umpdc `/scf/api/*` C2 verb paths, mismatched
+  `rv:109.0`+`Firefox/120.0` UA, truncated `AppleWebKit/537.36` UA, and the
+  static `xyt` cookie marker.
+- **Wazuh host indicators** `wazuh-rules/0936-iranian-apt-december2026-randapp.xml`
+  (rule IDs 101602–101608): LaunchAgent `com.updatechecker.myrandapp`,
+  `updatecheckerApp/myrandapp` binary, ProgramData drops (umpdc.dll,
+  comdll.dll, aa.xml, DataExchangeHost.exe), COM-hijack CLSID
+  `{58FB76B9-AC85-4E55-AC04-427593B1D060}`, "Check System Updates" scheduled
+  task, ClickFix `#target file`/t.ps1 stager, `~/app` + `/tmp/updatechecker.*`.
+
+### Changed
+- Normalized 22 v5.8.0-era rule msgs (SID 2000636–2000657) to the
+  `Bark&Bite IRANIAN-APT` lint convention (rev bumped; detection content
+  unchanged). `tools/lint-rules.py` now reports zero errors.
+- `tests/test_suricata_rules.py::test_rule_count` updated from the stale 489
+  to the current 547.
+
+## [5.8.0] - 2026-12-06
+
+December 2026 consolidation: adopts the v5.7.0 line (#85) and salvages the
+distinct content of stranded draft PRs #86–#89, which had each re-branched
+from stale `main` and re-allocated SIDs 2000576+ already used by the chain.
+All salvaged rules renumbered onto the line; supersedes #51–#89.
+
+### Added
+- **CyberAv3ngers / Shahid Kaveh Danfoss AK-SM 800A refrigeration ICS campaign**
+  (SID 2000636–2000642, 7 rules): device-exposure xbits fingerprint
+  (response body `AK-SM 800A` to external client) gating path-traversal
+  (CVE-2023-25914), command-injection (CVE-2023-25915), unauthenticated-report
+  recon (CVE-2025-41450) and oversized-CGI-POST overflow (CVE-2026-129713)
+  stages, plus StoreView `load_nginx_headers` persistence upload and
+  `SVB5.ver` version-fingerprint recon. All priority:1 ICS — enable on
+  OT-adjacent segments. Refs: CISA KEV 2026-11-25, Claroty Team82,
+  DomainTools DTI, CERT-FR.
+- **Volant Manticore** (SID 2000643–2000653, 11 rules; Check Point Research
+  2026-11-24): Homa framework `/X{5}` key beacon + `hi()` check-in +
+  WinHttpRequest beacon body format + `/H{32}` payload fetch; VBA backdoor
+  base64 URI verbs and `/Claws` fragmented download; KuboShell Pinata IPFS
+  C2 channel; NetLock RMM `nl-backend.*` staging subdomains; 14 campaign
+  domains (DNS + TLS SNI) and 18 C2 IPs.
+- **Volant Manticore host indicators** (Wazuh 101597–101601, new file
+  `wazuh-rules/0935-iranian-apt-december2026-volantmanticore.xml`):
+  KuboShell MAC-named output files, Homa `outputt2.txt`, VBA
+  `UiAutomation.txt`, Word AccessVBOM tamper, `Install-Remotely.ps1`
+  RMM staging.
+- **HEAVYGRAM Telegram-C2 delta** (SID 2000654–2000656): bot victim
+  check-in (`chat_id=-100` + "is online"), Vultr object-storage HTTP PUT
+  exfil, `sendPhoto` screenshot-stream rate detection (10/60s).
+- **Infy Foudre DGA `.space` TLD** (SID 2000657; Semperis): complements
+  existing `.site` / `.ix.tc` DGA rules.
+
+### Not salvaged (already covered on the line)
+- PR #88's Infy `[ft]NN.ddnsking.com` and `fdir.php` POST rules — duplicates
+  of existing `f/t<N>.ddnsking.com` DNS rules and SID 2000634.
+- PR #88's Infy second-stage C2 IPs — identical to SID 2000633
+  (Prince of Persia rebuilt C2).
+- PR #88's five HEAVYGRAM host-indicator Wazuh rules — duplicates of
+  0928 (101561–101568).
+- PR #85/#86 Shahid Kaveh `getauth` code-of-day rule — covered by the
+  by-country crosscountry `getauth eds_only/quantum_only` rule and the
+  new xbits-gated campaign set.
+
+### Changed
+- `STRUCTURE.md`, `suricata/README.md`, root `README.md`,
+  `documentation/SOC-Quick-Reference-Iranian-APT.md` updated for v5.8.0
+  (534 Suricata rules, 26 Wazuh files, IDs through 101601).
+
+### Validation
+- `suricata -T`: 534 rules, 0 errors, 0 warnings (Suricata 7.0.3)
+- `xmllint --noout`: clean on all 26 Wazuh XML files; zero duplicate IDs
+- Cross-repo parity: identical SID set with `bb-iran-suricata.rules`
+  (534 SIDs, 1000039–2000657) on the by-country 2026-12-06 consolidation
+
+### 2026-12-14 daily maintenance audit (no rule changes)
+
+- Validation on the v5.8.0 line: `suricata -T` exit 0 on
+  `suricata/iranian-apt-detection.rules` (534 rules, Suricata 7.0.3, 0
+  warnings).
+- Cross-repo parity verified with `bb-iran-suricata.rules` on the by-country
+  Dec-14 line: SID sets identical (534 SIDs, 1000039-2000657).
+- No Iranian-attributed intelligence in the 2026-12-13 -> 12-14 window.
+  The window's new items are all non-Iranian and were handled in the
+  by-country repo (release 2026.12.14.0606-dec14-mops-plumecastle, PR #199):
+  Mops Stealer GitHub campaign (Socket Dec-9), PLUME CASTLE SharePoint
+  AddGallery.aspx variant (GTIG Dec-10), Guardz CVE-2026-105519 NemesIIS
+  post-exploitation IOCs (Dec-13).
+- Tier 2 IOC rotation (partial): 194.11.246.101 and 45.80.148.195 spot-
+  checked via OSINT search - no direct ThreatFox/VT listing surfaced either
+  way, and no evidence of reassignment to legitimate infrastructure. A
+  neighboring IP in 45.80.149.0/24 shows 5 threat reports (SOCRadar), so the
+  block remains suspect. Keep both rules; verify via VirusTotal/AbuseIPDB
+  API when key-based lookup is available. Remaining rotation (157.20.182.49,
+  domains, TLS cert subjects) still >90 days overdue - carry as priority.
+- This branch adopts the #92 audit line (v5.8.0, #90) unchanged; supersedes
+  draft PRs #51-#92.
+
+### 2026-12-13 daily maintenance audit (no rule changes)
+
+- Validation on the v5.8.0 line: `suricata -T` exit 0 on
+  `suricata/iranian-apt-detection.rules` (534 rules, Suricata 7.0.3, 0
+  warnings); `xmllint --noout` clean on all 26 Wazuh XML files.
+- Cross-repo parity verified with `bb-iran-suricata.rules` on the by-country
+  Dec-13 line: SID sets identical (534 SIDs, 1000039-2000657).
+- No Iranian-attributed intelligence in the 2026-12-11 -> 12-13 window.
+  CyberAv3ngers water/energy escalation reporting (Unit 42 TGR-STA-1128)
+  remains covered by the Danfoss AK-SM 800A set (SID 2000636-2000642). The
+  window's new items are all non-Iranian and were handled in the by-country
+  repo (release 2026.12.13.0620-dec13-donot-nemesiis-salvage, PR #198):
+  Vite CVE-2026-140097 (KEV Dec-11), NemesIIS CVE-2026-142748 Sorry-
+  ransomware update (Unit 42 Dec-12), Lazarus FlashHole salvage, DoNot
+  APT-C-35 Bangladesh RTF campaign (India file).
+- 157.20.182.75 spot-check (flagged 2026-11-23): still no direct ThreatFox/
+  OSINT listing for the IP itself, but its /24 (AS152485 HOSTER-AS-IN) is a
+  confirmed C2-dense block - ThreatFox lists 157.20.182.45 (botnet C2,
+  Dec-2025), .25 (AsyncRAT), .9/.18 (AsyncRAT) and .49 (Sliver; one of this
+  repo's own IOCs). No sign of reassignment to legitimate infrastructure:
+  keep the rule, attribution stays actor-generic pending vendor reporting.
+- Carried forward: Tier 2 IOC currency audit remains >90 days overdue across
+  both repos - priority for the next idle session.
+- This branch adopts the #91 audit line (v5.8.0, #90) unchanged; supersedes
+  draft PRs #51-#91.
+
+### 2026-12-11 daily maintenance audit (no rule changes)
+
+- Validation on the v5.8.0 line: `suricata -T` exit 0 on
+  `suricata/iranian-apt-detection.rules` (534 rules, Suricata 7.0.3, 0
+  warnings); `xmllint --noout` clean on all 26 Wazuh XML files, no duplicate
+  rule IDs.
+- Cross-repo parity verified with `bb-iran-suricata.rules` on the by-country
+  Dec-6 line: SID sets identical (534 SIDs, 1000039-2000657) and all rule
+  bodies byte-identical (only a section comment header differs).
+- No Iranian-attributed intelligence in the 2026-12-09 -> 12-11 window. The
+  CYFIRMA Dec-11 weekly notes continued CyberAv3ngers escalation against
+  US/UK water and energy sites; the existing Danfoss AK-SM 800A set (SID
+  2000636-2000642) covers the reported tradecraft, no new IOCs published.
+  The day's new items are all non-Iranian and were handled in the by-country
+  repo (release 2026.12.11.0630-dec11-kev-caspianraven, PR #196): Dec 9-10
+  CISA KEV sweep (NemesIIS, FortiManager FG-IR-26-290, PAN-OS SAML, IIS
+  path equivalence, TeamCity, F5 APM VDI) + Caspian Raven (Russia) +
+  APT10051 ZabLoader.
+- Carried forward: 157.20.182.75 attribution still unresolved (flagged
+  2026-11-23); Tier 2 IOC currency audit remains >90 days overdue across
+  both repos - priority for the next idle session.
+- This branch adopts v5.8.0 (#90) unchanged; supersedes draft PRs #51-#89.
+
+### 2026-11-26 daily maintenance audit (no rule changes)
+
+- Validation on the v5.7.0 line: `suricata -T` exit 0 on
+  `suricata/iranian-apt-detection.rules` (512 rules, Suricata 7.0.3);
+  `xmllint --noout` clean on all 25 Wazuh XML files, no duplicate rule IDs.
+- Cross-repo parity verified identical with `bb-iran-suricata.rules`
+  (512 SIDs, 1000039–2000635).
+- No Iranian-attributed intelligence in the 2026-11-25 → 11-26 window. The
+  day's items are all non-Iranian and were handled in the by-country repo
+  (release 2026.11.26.0630-nov25-kev-icssweep): CISA KEV 2026-11-25 batch
+  (Danfoss AK-SM 800A ICS CVE-2023-25914/25915 + CVE-2025-41450, HPE Juniper
+  SSR CVE-2026-103406, Mitel MiCollab 5-CVE AWV chain, Vates Xen Orchestra
+  CVE-2026-133469) plus the Drupal CVE-2026-132165 and Lazarus EIP-7702
+  rules salvaged from stray by-country draft #180.
+- 157.20.182.75 attribution still unresolved (flagged 2026-11-23); kept
+  active pending next IOC rotation audit. Tier 2 IOC currency audit remains
+  >90 days overdue across both repos — priority for the next idle session.
+- This branch adopts v5.7.0 (#84) unchanged and supersedes draft PRs
+  #51–#84 together with by-country #111–#180 (see that repo's TODO.md
+  2026-11-26 session notes, eighth merge escalation).
+
+## [5.7.0] - 2026-11-23
+
+### Added
+- **Prince of Persia (Infy/Foudre/Tonnerre/Tornado) infrastructure rebuild**
+  (Semperis Threat Research, Oct 22 2026): SID 2000633 rebuilt C2 IPs
+  185.244.129[.]123 / 185.244.129[.]70 / 68.65.122[.]203 (active since
+  Sept 1 2026); SID 2000634 Foudre/Tonnerre `fdir.php` exfil file-listing
+  POST (behavioral, survives C2 rotation); SID 2000635 Tonnerre `tga.adr`
+  Telegram-bot-key fetch.
+
+### Changed
+- SID 2000487 / 2000488 rev:2: generalized the Foudre/Tonnerre ddnsking
+  counter domains from fixed `f13`/`t13` to `f<N>`/`t<N>` pcre (the group
+  rotated to `f21`/`t21` in the Sept 2026 rebuild).
+
+### IOC currency notes
+- 45.80.148[.]195 (and the 45.80.148-151.0/24 ranges) confirmed Prince of
+  Persia but retired Feb 9 2026 per Semperis - existing rules kept for
+  retro-hunt; active-C2 alerting moves to SID 2000633.
+- 157.20.182[.]75 flagged: no public attribution found (only same-/24 as the
+  well-attributed .49). Downgrade candidate at next audit.
+- 194.11.246[.]101 and 157.20.182[.]49 re-verified still attributed; keep.
+
+### Validation
+- `suricata -T` exit 0 (512 rules, Suricata 7.0.3); `tools/lint-rules.py`
+  0 errors; cross-repo parity byte-identical with `bb-iran-suricata.rules`.
+
+
+### 2026-11-24 daily maintenance audit (no rule changes)
+
+- Validation on the v5.7.0 line: `suricata -T` exit 0 on
+  `suricata/iranian-apt-detection.rules` (512 rules, Suricata 7.0.3);
+  `tools/lint-rules.py` 0 errors; `xmllint --noout` clean on all Wazuh
+  XML files.
+- Cross-repo parity verified identical with `bb-iran-suricata.rules`
+  (512 SIDs, 1000039–2000635).
+- No Iranian-attributed intelligence in the 2026-11-23 → 11-24 window.
+  The day's items (CISA KEV Nov-23: N-able MailAssure CVE-2026-134624,
+  MONAI Label CVE-2026-133968; Mandiant CVE-2026-131914 Idunno.AntiCsrf;
+  Kaspersky ShadowCloud GraphDoor part 2) are all non-Iranian and were
+  handled in the by-country repo (release
+  2026.11.24.0700-nov24-shadowcloud-kev).
+- 157.20.182.75 attribution still unresolved (flagged 2026-11-23); kept
+  active pending next IOC rotation audit.
+- This branch adopts v5.7.0 (#83) unchanged and supersedes draft PRs
+  #51–#83 together with by-country #111–#178 (see that repo's TODO.md
+  2026-11-24 session notes, seventh merge escalation).
+
+### 2026-11-21 daily maintenance audit (no rule changes)
+
+- Validation on the v5.6.0 line: `suricata -T` exit 0 on
+  `suricata/iranian-apt-detection.rules` (509 rules, Suricata 7.0.3);
+  `tools/lint-rules.py` 0 errors; `xmllint --noout` clean on all 25
+  Wazuh XML files; zero duplicate Wazuh rule IDs.
+- Cross-repo parity verified byte-identical with
+  `bb-iran-suricata.rules` (509 rules, SID 1000039-2000632).
+- No Iranian-attributed intelligence in the 2026-11-20 → 11-21 window.
+  The day's KEV additions (Apache Roller, vCenter CVE-2026-123890
+  China-nexus zero-day, SAP NetWeaver, Cisco Expressway, LiteLLM,
+  REDCap, Apache Axis, Puppet, Synology) are all non-Iranian and were
+  covered in the by-country repo (release
+  2026.11.21.0619-nov21-backlog-salvage-kev).
+- C2 IOC spot-check carried from 2026-11-20: 194.11.246.101 and
+  157.20.182.49 still publicly attributed to MuddyWater — keep;
+  157.20.182.75 / 45.80.148.195 unverified either way (no VT/AbuseIPDB
+  API in env) — keep active, verify next rotation.
+- This branch adopts v5.6.0 (#81) unchanged and supersedes draft PRs
+  #51-#81 together with by-country #107-#175 (see that repo's TODO.md
+  2026-11-21 session notes, fifth merge escalation).
+
+
+### 2026-10-27 daily maintenance audit (no rule changes)
+
+- Validation on the v5.2.0 line: `suricata -T` exit 0 on
+  `suricata/iranian-apt-detection.rules` (482 rules, Suricata 7.0.3);
+  `tools/lint-rules.py` 0 errors; `xmllint --noout` clean on all 22
+  Wazuh XML files; zero duplicate Wazuh rule IDs.
+- Cross-repo parity verified byte-identical with
+  `bb-iran-suricata.rules` (482 rules, SID 1000039-2000605).
+- No Iranian-attributed intelligence in the 2026-10-25 → 10-27 window
+  (CISA KEV Oct-26 = PHP2Shell, unattributed; Check Point weekly Oct-26
+  items are DPRK/criminal). The session's rule work (BRONZE SANDCASTLE
+  China C2, two by-country defect fixes) lives in the by-country repo.
+- C2 IOC spot-check carried from the 2026-10-26 session: 194.11.246.101
+  still cited as MuddyWater C2; no reassignment or seizure evidence for
+  157.20.182.75 / 157.20.182.49 / 45.80.148.195 — all four rules stay
+  enabled. Full VT/AbuseIPDB/Shodan Tier-2 rotation still due.
+
 ### 2026-10-25 daily maintenance audit (no rule changes)
 
 - Validation on the v5.2.0 line: `suricata -T` exit 0 on
@@ -16,6 +318,150 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Cross-repo parity verified byte-identical with
   `bb-iran-suricata.rules` (482 rules, SID 1000039-2000605).
 - No Iranian-attributed intelligence in the 2026-10-24 → 10-25 window.
+  The day's actively-exploited KEV item (CVE-2026-114625 Arista
+  VeloCloud Orchestrator SQLi) is unattributed mass exploitation and
+  was covered in the by-country repo's cross-country file.
+
+## [5.6.0] - 2026-11-16
+
+### Added
+- **DarkBlinders full-report infrastructure delta** — SIDs 2000624-2000628
+  (Suricata) and 101596 (Wazuh, appended to 0933). Dream Research's full
+  DarkBlinders report (2026-10-08; THN coverage 2026-11-02) adds
+  infrastructure beyond the v5.3.0 Blinder Tunnel set: the StarkMeet fake
+  videoconference application domain family (`stark-meet[.]com/.online/
+  .website`, `starkmeet[.]com`), the Cloudflare Worker GitHub-C2 relay
+  `g-prx.itugegape524.workers[.]dev`, and the 194.62.249[.]x /
+  77.223.215[.]140 C2 cluster (observed Jul-Oct 2026). Host side:
+  `%LOCALAPPDATA%\StarkMeet` install artifact. DarkBlinders = APT34-adjacent
+  cluster (UNC5795/UNC5187, REF8685, CL-STA-1178), medium confidence.
+- **RustyWater Protos Labs IOC annex anchors** — SIDs 2000629-2000632.
+  Cloudflare-fronted staging domains `stratioai[.]org` / `bootcamptg[.]org`
+  and origin servers 159.198.68[.]25 / 161.35.228[.]250 (medium confidence,
+  CloudSEK appendix), complementing the existing nomercys[.]it[.]com /
+  159.198.66[.]153 anchors and the three `/rw/` behavioral rules. Note:
+  Rescana has still not published its own annex (checked 2026-11-16).
+
+### Maintenance (2026-11-16 session)
+- Adopted the v5.5.0 consolidation line; this session's PR supersedes draft
+  PRs #51-#80.
+- Tier-2 IOC currency spot-check: 194.11.246.101 still MuddyWater-attributed
+  (SOC Prime/Securitricks); 157.20.182.49 confirmed via Hunt.io
+  state-aligned-clusters report; no reassignment or seizure evidence for
+  157.20.182.75 / 45.80.148.195 — all four rules stay enabled.
+- Validation: `suricata -T` exit 0, zero warnings (509 rules, Suricata
+  7.0.3); `tools/lint-rules.py` 0 errors; `xmllint --noout` clean on all 25
+  Wazuh XMLs; zero duplicate Wazuh IDs; byte-identical parity with
+  `bb-iran-suricata.rules` (SIDs 1000039-2000632); all 9 new SIDs fire in
+  the by-country PCAP test suite.
+
+## [5.5.0] - 2026-11-11
+
+### Added
+- **Suspected MuddyWater (TA450) Israel Tax Authority SimpleHelp campaign** —
+  SIDs 2000615-2000623 (Suricata) and 101591-101595 (Wazuh, new file
+  `0934-iranian-apt-november2026-simplehelp-campaign.xml`). Phishing
+  impersonating the Israel Tax Authority leads to `-govil.` gov.il-lookalike
+  domains serving a CAPTCHA-gated ZIP (password 123123) containing a
+  SimpleHelp remote-access client disguised as a tax document
+  (`Israel_Tax_Authority.zip`, `document.exe`,
+  Hebrew-named "Israel Tax Authority" executable). Behavioral `-govil.`
+  DNS/TLS rules + four observed delivery domains + campaign infrastructure
+  129.121.120[.]121. Attribution suspected, not confirmed (Cato CTRL,
+  Nov 3 2026). Salvaged from draft PR #78 (originally numbered
+  2000576-2000584 / 101545-101549, renumbered onto the consolidation line;
+  msg prefixes normalized to the linter convention).
+
+### Fixed
+- Draft PR #78's Wazuh rules referenced the nonexistent groups
+  `sysmon_event_1` / `sysmon_event_3`; corrected to `sysmon_event1` /
+  `sysmon_event3` during salvage (the uncorrected rules would load but
+  silently never fire — same defect class as the v5.1.0 P0).
+
+### Maintenance (2026-11-11 session)
+- Adopted the v5.4.0 consolidation line and salvaged stray draft PR #78 onto
+  it; this session's PR supersedes draft PRs #51-#79.
+- Draft PR #79 (Mirage Kitten NodeRabbit/PollCat) audited: fully duplicates
+  the v5.2.0 line's coverage (SIDs 2000576-2000584 there) — dropped, nothing
+  lost.
+- Validation: `suricata -T` exit 0, zero warnings (500 rules, Suricata
+  7.0.3); `tools/lint-rules.py` 0 errors; `xmllint --noout` clean on all 25
+  Wazuh XML files; zero duplicate Wazuh rule IDs (100900-101595).
+- Cross-repo parity with `bb-iran-suricata.rules` verified: byte-identical
+  500-SID set (1000039-2000623).
+- Non-Iranian intel this session (CISA KEV Nov-10: Barracuda ESG chain,
+  Cisco BroadWorks XXE, Outlook NTLM leak, Chromium, Openwave) is covered in
+  the by-country repo.
+
+## [5.4.0] - 2026-11-06
+
+### Added
+- **FilthyFeline (OilRig subgroup) Europe campaign domain** — SIDs 2000613-2000614:
+  micsinfy[.]eu DNS resolution and TLS SNI. Europe-facing campaign 2026-03-19 ->
+  2026-07-09 per ESET APT Activity Report Q2-Q3 2026. Salvaged from draft PR #76
+  (originally numbered 2000576-2000577, renumbered to avoid collision with the
+  v5.2.0 consolidation allocations).
+
+### Fixed
+- SIDs 2000611-2000612 (Blinder Tunnel): removed redundant duplicate `http.uri`
+  sticky-buffer declarations that produced Suricata 7 "duplicate instance"
+  load warnings (rev 2). Ruleset now loads with zero warnings.
+
+### Maintenance (2026-11-06 session)
+- Adopted the v5.3.0 consolidation line and salvaged stray draft PR #76 onto it;
+  this session's PR supersedes draft PRs #51-#76.
+- Validation: `suricata -T` exit 0, zero warnings (491 rules, Suricata 7.0.3);
+  `xmllint --noout` clean on all 24 Wazuh XML files.
+- Cross-repo parity with `bb-iran-suricata.rules` verified: identical 491-SID set.
+- New (2026-11-03/04) KEV items CVE-2026-119977 (WordPress) and CVE-2026-111357
+  (Ivanti ICS chain) are unattributed/non-Iranian - covered in the by-country repo.
+
+## [5.3.0] - 2026-11-02
+
+### Added
+- **Blinder Tunnel / CL-STA-1178** (Unit 42, 2026-10-06; salvaged from draft
+  PR #74, renumbered onto the v5.2.0 line): Suricata SIDs 2000607-2000612 —
+  Google/Meet-themed .cam/.online phishing domain DNS, Chisel/Blackwood C2
+  infrastructure IPs, ShelbyC2 V2 GitHub contents-API MachineId Lic/Inf
+  tasking poll (priority 1) and peakyblinders-tm repo path, lure archive
+  downloads. Wazuh 101586-101590 in new
+  `0933-iranian-apt-october2026-blindertunnel.xml` — ShelbyLoader V2
+  RuntimeBroker.exe sideload path, HKCU Run "MicrosoftRuntime", vshost
+  outside Visual Studio, Blackwood/ETW-config artifacts, MSBuild-from-AppData.
+- **Operation Olalampo full-report delta** (Group-IB full technical report,
+  October 2026; salvaged from draft PR #73, renumbered): Suricata SID
+  2000606 — HTTP_VIP output endpoints /ecmd /esend /erecv. Wazuh
+  101583-101585 in new `0932-iranian-apt-october2026-olalampo.xml` —
+  Users\Public implant writes, DailyUpdate scheduled task, pic.LOG /
+  cobe-notes.txt staging.
+
+### Changed
+- SID 2000375 (Olalampo C2 IPs) rev:2 — added miniquest real IP
+  159.198.43.141 from the Group-IB full report.
+- `tests/test_suricata_rules.py` rule-count guard updated 354 → 489 (was
+  stale since the v5.2.0 consolidation; it now matches the shipped file).
+- Fixed `sysmon_event_1` → `sysmon_event1` group names in the salvaged
+  Blinder Wazuh rules before commit (caught by `tools/lint-rules.py`; the
+  draft-PR originals would have loaded but never fired).
+
+### Notes
+- Draft PRs #73 and #74 are superseded by this release. Original SIDs
+  2000576-2000581 / Wazuh 101545-101549 collided with the v5.2.0
+  consolidation's allocations and were renumbered as above.
+- Cross-repo parity: `bb-iran-suricata.rules` in the by-country repo is
+  byte-identical at 489 rules (SID 1000039-2000612).
+
+## [5.2.0-audit] - 2026-10-25
+
+### 2026-10-25 daily maintenance audit (no rule changes)
+
+- Validation on the v5.2.0 line: `suricata -T` exit 0 on
+  `suricata/iranian-apt-detection.rules` (482 rules, Suricata 7.0.3);
+  `tools/lint-rules.py` 0 errors; `xmllint --noout` clean on all 22
+  Wazuh XML files; zero duplicate Wazuh rule IDs.
+- Cross-repo parity verified byte-identical with
+  `bb-iran-suricata.rules` (482 rules, SID 1000039-2000605).
+- No Iranian-attributed intelligence in the 2026-10-24 -> 10-25 window.
   The day's actively-exploited KEV item (CVE-2026-114625 Arista
   VeloCloud Orchestrator SQLi) is unattributed mass exploitation and
   was covered in the by-country repo's cross-country file.
