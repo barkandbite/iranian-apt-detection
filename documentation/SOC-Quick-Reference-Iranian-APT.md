@@ -36,6 +36,17 @@ girlsbags[.]shop
 onlinepettools[.]shop
 web14[.]info
 web27[.]info
+
+# RandApp / DotNetAgent lure + C2 (December 2026, Iru)
+meet.atlanticcouncil[.]co
+atlanticcouncil[.]co
+meet.atlanticcouncil[.]live
+cbsnews[.]date
+politicsurvey[.]com      # + a-d prefix fallbacks (apoliticsurvey[.]com ...)
+politicrand[.]org        # + a-d prefix fallbacks
+77.239.120[.]155
+95.164.93[.]127
+89.117.0[.]134
 ```
 
 ### Dust Specter (April 2026) — Key Indicators

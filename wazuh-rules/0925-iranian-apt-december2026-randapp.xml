@@ -1,0 +1,98 @@
+<!--
+  Wazuh rules for the RandApp / DotNetAgent / umpdc.dll espionage campaign
+  (Iru research, published 2026-12-18). Suspected Iranian operator delivered
+  macOS (RandApp -> DotNetAgent, .NET Native AOT) and Windows (umpdc.dll,
+  native C++) backdoors through fake Atlantic Council meeting portals and a
+  CBS News lookalike, using ClickFix-style paste-a-command lures against
+  think-tank fellows, former officials, and Iran-policy experts.
+  Network-side coverage: Suricata SID 2000576-2000590.
+  Possible overlap with the Cavern Manticore .NET Native AOT cluster.
+-->
+<group name="iranian_apt,randapp,dotnetagent,december2026,">
+
+  <!-- macOS: LaunchAgent persistence plist (RunAtLoad, StartInterval 300) -->
+  <rule id="101545" level="14">
+    <if_sid>554,550</if_sid>
+    <field name="file" type="pcre2">com\.updatechecker\.myrandapp\.plist$</field>
+    <description>RandApp DotNetAgent macOS persistence - LaunchAgent com.updatechecker.myrandapp plist written.</description>
+    <mitre>
+      <id>T1543.001</id>
+    </mitre>
+  </rule>
+
+  <!-- macOS: installed agent copy under Application Support -->
+  <rule id="101546" level="14">
+    <if_sid>554,550</if_sid>
+    <field name="file" type="pcre2">Library/Application Support/updatecheckerApp/myrandapp</field>
+    <description>RandApp DotNetAgent macOS install path - updatecheckerApp/myrandapp written under Application Support.</description>
+    <mitre>
+      <id>T1105</id>
+      <id>T1036.005</id>
+    </mitre>
+  </rule>
+
+  <!-- macOS: agent stdout/stderr logs redirected by the LaunchAgent plist -->
+  <rule id="101547" level="12">
+    <if_sid>554,550</if_sid>
+    <field name="file" type="pcre2">^/tmp/updatechecker\.(out|err)$</field>
+    <description>RandApp DotNetAgent macOS runtime log /tmp/updatechecker.out|err created - agent is executing.</description>
+    <mitre>
+      <id>T1543.001</id>
+    </mitre>
+  </rule>
+
+  <!-- Windows: backdoor/COM handler/sideload host dropped in C:\ProgramData -->
+  <rule id="101548" level="14">
+    <if_sid>592</if_sid>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)\\ProgramData\\(umpdc\.dll|comdll\.dll|aa\.xml|DataExchangeHost\.exe)$</field>
+    <description>RandApp Windows backdoor artifact written to C:\ProgramData (umpdc.dll / comdll.dll / aa.xml / relocated DataExchangeHost.exe).</description>
+    <mitre>
+      <id>T1105</id>
+      <id>T1036.005</id>
+    </mitre>
+  </rule>
+
+  <!-- Windows: COM hijack - campaign-specific CLSID pointing at comdll.dll -->
+  <rule id="101549" level="15">
+    <if_group>sysmon_event_13</if_group>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\CLSID\\\{58FB76B9-AC85-4E55-AC04-427593B1D060\}\\InprocServer32</field>
+    <description>RandApp Windows COM hijack - CLSID {58FB76B9-AC85-4E55-AC04-427593B1D060} InprocServer32 registered (points to C:\ProgramData\comdll.dll).</description>
+    <mitre>
+      <id>T1546.015</id>
+    </mitre>
+  </rule>
+
+  <!-- Windows: scheduled task "Check System Updates" running the sideload host -->
+  <rule id="101550" level="14">
+    <if_sid>4698</if_sid>
+    <field name="win.eventdata.taskName" type="pcre2">(?i)^\\?Check System Updates$</field>
+    <description>RandApp Windows persistence - scheduled task "Check System Updates" created (runs C:\ProgramData\DataExchangeHost.exe every 5 minutes).</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+  </rule>
+
+  <!-- Windows: ClickFix stager t.ps1 executed from the user profile -->
+  <rule id="101551" level="14">
+    <if_sid>60103,60104</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\powershell\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\\t\.ps1</field>
+    <description>RandApp Windows ClickFix stager - PowerShell executing t.ps1 copied from browser private file storage.</description>
+    <mitre>
+      <id>T1059.001</id>
+      <id>T1204.004</id>
+    </mitre>
+  </rule>
+
+  <!-- Windows: DataExchangeHost.exe (legit binary) running outside System32 -->
+  <rule id="101552" level="13">
+    <if_sid>60103,60104</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\ProgramData\\DataExchangeHost\.exe$</field>
+    <description>RandApp Windows suspected DLL sideload - DataExchangeHost.exe executing from C:\ProgramData instead of System32.</description>
+    <mitre>
+      <id>T1574.002</id>
+      <id>T1036.005</id>
+    </mitre>
+  </rule>
+
+</group>

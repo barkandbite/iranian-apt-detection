@@ -17,6 +17,12 @@ This directory contains modular Wazuh SIEM rules for detecting Iranian APT activ
 | 0917-iranian-apt-june2025-updates.xml | 101122-101199 | June 2025 threat updates | 78 rules |
 | 0918-iranian-apt-march2026-updates.xml | 101200-101299 | March 2026 threat updates | 11 rules |
 | 0919-iranian-apt-march2026-expansion.xml | 101300-101450 | March 2026 expansion (deep research) | 45 rules |
+| 0920-iranian-apt-june2026-host-indicators.xml | 101523-101531 | June 2026 host indicators (Dindoor/Fakeset, Chaos false flag) | 7 rules |
+| 0921-iranian-apt-july2026-host-indicators.xml | 101528-101533 | July 2026 host indicators (Cavern Manticore, HollowGraph) | 4 rules |
+| 0922-iranian-apt-august2026-ics-indicators.xml | 101534-101535 | August 2026 ICS host indicators (CyberAv3ngers) | 2 rules |
+| 0923-iranian-apt-august2026-host-indicators.xml | 101536-101539 | August 2026 host indicators (Olalampo) | 4 rules |
+| 0924-iranian-apt-august2026-rustywater.xml | 101540-101544 | August 2026 RustyWater host indicators | 5 rules |
+| 0925-iranian-apt-december2026-randapp.xml | 101545-101552 | December 2026 RandApp/DotNetAgent host indicators | 8 rules |
 
 ## Deployment Options
 

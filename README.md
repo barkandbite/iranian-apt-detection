@@ -1,6 +1,6 @@
 # Iranian APT Detection Rules
 
-[![Version](https://img.shields.io/badge/version-4.0.25-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-4.0.26-blue.svg)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![MITRE ATT&CK](https://img.shields.io/badge/MITRE%20ATT%26CK-v15-orange.svg)](documentation/MITRE-ATT&CK-Mapping.md)
 
@@ -15,6 +15,10 @@ Three concurrent Iranian campaigns targeting U.S. healthcare disclosed March 24:
 - **Handala/Void Manticore** wiped 200K+ Stryker devices via **Microsoft Intune MDM** abuse — no malware needed. Maryland EKG transmission went dark statewide. DOJ attributed; $10M reward.
 - **Pay2Key v3** (IRGC) hit unnamed U.S. healthcare org with **ChaCha20 + Curve25519** ransomware. Fake Avast AV bypass. **I2P C2** (not Tor). Purely destructive — no ransom demand.
 - **MuddyWater** exploiting **CVE-2025-59287** (Windows WSUS Deserialization RCE, CVSS 9.8) to pre-position on healthcare networks.
+
+## Recent Threats (v4.0.26)
+
+- **NEW (v4.0.26)**: **RandApp / DotNetAgent / umpdc.dll espionage campaign** (SID 2000576-2000590, Iru Dec 2026) — suspected Iranian operator ClickFix-delivering macOS (.NET Native AOT) and Windows (native C++) backdoors through fake **Atlantic Council** meeting portals and a **CBS News** lookalike, targeting think-tank fellows, former officials, and Iran-policy experts. IOC rules for lure/C2 domains (`atlanticcouncil.co/.live`, `cbsnews.date`, `politicsurvey.com`, `politicrand.org` + coded a-d fallback prefixes) and active hosting IPs; behavioral rules for the `/edr/path[GCDU]/` and `/scf/api/{relay,str,dtf,ut_cf}/` C2 path schemes, `vfied` install callbacks, and two hardcoded User-Agent anomalies (impossible `rv:109.0`+`Firefox/120.0` pair; 60-byte truncated Chrome UA). 8 new Wazuh host rules (101545-101552) in new `0925` file: LaunchAgent `com.updatechecker.myrandapp`, ProgramData backdoor drops, COM hijack CLSID `{58FB76B9-...}`, "Check System Updates" task, `t.ps1` ClickFix stager. Possible Cavern Manticore overlap.
 
 ## Recent Threats (v4.0.25)
 
@@ -319,4 +323,4 @@ These rules are provided as-is for defensive purposes. Users are responsible for
 
 ---
 
-**Last Updated**: August 14, 2026 | **Version**: 4.0.24 | **Maintainer**: Bark&Bite Security Intelligence
+**Last Updated**: December 27, 2026 | **Version**: 4.0.26 | **Maintainer**: Bark&Bite Security Intelligence

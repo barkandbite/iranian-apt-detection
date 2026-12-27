@@ -5,6 +5,67 @@ All notable changes to the Iranian APT Detection Rules project will be documente
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.0.26] - 2026-12-27
+
+### Added — RandApp / DotNetAgent / umpdc.dll espionage campaign (SID 2000576–2000590)
+
+Iru (2026-12-18) documented a suspected Iranian operator delivering macOS
+(RandApp → DotNetAgent, .NET Native AOT) and Windows (umpdc.dll, native C++)
+backdoors through fake Atlantic Council meeting portals and a CBS News
+lookalike, using ClickFix paste-a-command lures against think-tank fellows,
+former officials, and Iran-policy experts. Infrastructure registered
+2026-02-17; active July–December 2026. Possible overlap with the Cavern
+Manticore .NET Native AOT cluster (Check Point, July 2026; see v4.0.23).
+
+**IOC rules (perishable):**
+- **SID 2000576–2000578** — DNS queries for lure/staging domains
+  `atlanticcouncil.co`, `atlanticcouncil.live`, `cbsnews.date` (legit think
+  tank is `atlanticcouncil.org`; `endswith` anchors prevent FP on it).
+- **SID 2000579–2000580** — DNS queries for C2 domains `politicsurvey.com` /
+  `politicrand.org`. The `endswith` match also catches the agents' coded
+  `a`–`d` fallback prefix domains (`apoliticsurvey.com`, …) and any later
+  prefix letters the fallback walk reaches.
+- **SID 2000581–2000583** — TLS SNI equivalents for the C2 and lure domains.
+- **SID 2000584** — outbound to active hosting (77.239.120.155,
+  95.164.93.127, 89.117.0.134). Historical 194.0.206.18 and parking IP
+  185.53.179.146 deliberately excluded (FP risk).
+
+**Behavioral rules (survive infrastructure rotation):**
+- **SID 2000585** — DotNetAgent macOS C2 path scheme `/edr/path[GCDU]/`.
+- **SID 2000586** — umpdc.dll Windows C2 path scheme
+  `/scf/api/{relay,str,dtf,ut_cf}/`.
+- **SID 2000587** — `/isvfied/` verification and `/setvfied/{mac,win}`
+  install callbacks (`vfied` token unique to this operator).
+- **SID 2000588** — hardcoded impossible Firefox UA pair
+  (`rv:109.0` + `Firefox/120.0` — stock Firefox always matches the two).
+- **SID 2000589** — hardcoded truncated Chrome UA (exactly
+  `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36`, 60 bytes,
+  pinned with `bsize`).
+- **SID 2000590** — `/RandApp` universal Mach-O download URI.
+
+### Added — Wazuh host-side parity rules (101545–101552)
+
+New file `wazuh-rules/0925-iranian-apt-december2026-randapp.xml`:
+
+- **101545–101547** — macOS: LaunchAgent `com.updatechecker.myrandapp` plist,
+  install path `…/Application Support/updatecheckerApp/myrandapp`, runtime
+  logs `/tmp/updatechecker.{out,err}`.
+- **101548** — Windows: `umpdc.dll` / `comdll.dll` / `aa.xml` /
+  `DataExchangeHost.exe` written to `C:\ProgramData`.
+- **101549** — Windows: COM hijack of CLSID
+  `{58FB76B9-AC85-4E55-AC04-427593B1D060}` (InprocServer32 → comdll.dll).
+- **101550** — Windows: scheduled task `Check System Updates` creation.
+- **101551** — Windows: ClickFix stager `t.ps1` PowerShell execution.
+- **101552** — Windows: `DataExchangeHost.exe` executing from
+  `C:\ProgramData` (suspected DLL sideload host relocated from System32).
+
+### Notes
+- Validation: `suricata -T` 7.0.3 — 467/467 rules load, 0 failures;
+  `xmllint --noout` clean on the new Wazuh file.
+- Synced to `barkbite-suricata-by-country/rules/bb-iran-suricata.rules`
+  (private → public parity maintained in the same cycle; rules were authored
+  in this repo first).
+
 ## [4.0.25] - 2026-08-20
 
 ### Added — MuddyWater RustyWater behavioral rules (SID 2000573–2000575)

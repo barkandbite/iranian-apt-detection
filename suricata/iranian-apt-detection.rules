@@ -1,7 +1,7 @@
  # Bark & Bite — Iranian APT Detection Rules (Consolidated)
 # File: iranian-apt-detection.rules
-# Version: 4.0.24
-# Last Updated: 2026-08-14
+# Version: 4.0.26
+# Last Updated: 2026-12-27
 # Credit: Bark & Bite Security
 # License: MIT
 # Repository: https://github.com/barkandbite/iranian-apt-detection
@@ -2292,3 +2292,81 @@ alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT Mudd
 alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT MuddyWater RustyWater X-Rw-Id Task Poll 2026"; flow:to_server,established; http.method; content:"GET"; http.uri; content:"/rw/task"; fast_pattern; nocase; http.header_names; content:"X-Rw-Id"; nocase; threshold:type limit, track by_src, count 1, seconds 600; reference:url,rescana.com/post/rustywater-iranian-muddywater-apt; reference:url,attack.mitre.org/techniques/T1071/001/; classtype:command-and-control; sid:2000574; rev:1; metadata:policy max-detect-ips drop, created_at 2026_08_20, updated_at 2026_08_20;)
 
 alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT MuddyWater RustyWater Gzipped Exfil /rw/upload 2026"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/rw/upload"; fast_pattern; nocase; http.header; content:"Content-Encoding: gzip"; nocase; http.user_agent; content:"reqwest/"; nocase; threshold:type limit, track by_src, count 1, seconds 900; reference:url,rescana.com/post/rustywater-iranian-muddywater-apt; reference:url,attack.mitre.org/techniques/T1041/; classtype:trojan-activity; sid:2000575; rev:1; priority:1; metadata:policy max-detect-ips drop, created_at 2026_08_20, updated_at 2026_08_20;)
+
+# ==========================================================================
+# 2026-12-27 - RandApp / DotNetAgent / umpdc.dll espionage campaign
+# (Iru research, published 2026-12-18)
+# Suspected Iranian operator using fake Atlantic Council meeting portals and
+# a CBS News lookalike to ClickFix-deliver macOS (RandApp -> DotNetAgent,
+# .NET Native AOT) and Windows (umpdc.dll, native C++) backdoors to think-tank
+# fellows, former officials, and Iran-policy experts. Infrastructure
+# registered 2026-02-17; active July-December 2026. Possible overlap with the
+# Cavern Manticore .NET Native AOT cluster (Check Point, July 2026).
+# IOC rules (domains/IPs) are perishable; behavioral rules (/edr/pathX and
+# /scf/api/ C2 paths, vfied callbacks, mismatched UA pairs) survive rotation.
+# MITRE: T1566.002, T1204.004, T1543.001, T1546.015, T1053.005, T1071.001,
+#        T1008, T1105, T1041
+# ==========================================================================
+
+# Lure domain - fake Atlantic Council meeting portal (meet.atlanticcouncil.co,
+# apex re-registered 2026-07-28 by the operator; legit org is atlanticcouncil.org).
+alert dns $HOME_NET any -> any 53 (msg:"Bark&Bite - Iranian APT RandApp Lure Domain atlanticcouncil.co DNS Query 2026"; dns.query; content:"atlanticcouncil.co"; nocase; endswith; fast_pattern; flowbits:set,iranian.randapp.lure; threshold:type limit, track by_src, count 1, seconds 3600; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; reference:url,thehackernews.com/2026/12/suspected-iranian-hackers-use-fake.html; classtype:trojan-activity; sid:2000576; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_27, updated_at 2026_12_27;)
+
+# Lure domain - second Atlantic Council lookalike (Sept-Oct 2026 wave).
+alert dns $HOME_NET any -> any 53 (msg:"Bark&Bite - Iranian APT RandApp Lure Domain atlanticcouncil.live DNS Query 2026"; dns.query; content:"atlanticcouncil.live"; nocase; endswith; fast_pattern; flowbits:set,iranian.randapp.lure; threshold:type limit, track by_src, count 1, seconds 3600; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; classtype:trojan-activity; sid:2000577; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_27, updated_at 2026_12_27;)
+
+# Lure/staging domain - CBS News lookalike serving RandApp and Windows
+# payloads from /tgv/ since 2026-07-05.
+alert dns $HOME_NET any -> any 53 (msg:"Bark&Bite - Iranian APT RandApp Lure Domain cbsnews.date DNS Query 2026"; dns.query; content:"cbsnews.date"; nocase; endswith; fast_pattern; flowbits:set,iranian.randapp.lure; threshold:type limit, track by_src, count 1, seconds 3600; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; classtype:trojan-activity; sid:2000578; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_27, updated_at 2026_12_27;)
+
+# C2 domain - December DotNetAgent build. endswith also catches the coded
+# a-d fallback prefixes (apoliticsurvey.com ... dpoliticsurvey.com) and any
+# later prefix letters the agent walks to after repeated failures.
+alert dns $HOME_NET any -> any 53 (msg:"Bark&Bite - Iranian APT RandApp DotNetAgent C2 Domain politicsurvey.com DNS Query 2026"; dns.query; content:"politicsurvey.com"; nocase; endswith; fast_pattern; flowbits:set,iranian.randapp.c2; threshold:type limit, track by_src, count 1, seconds 3600; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; classtype:command-and-control; sid:2000579; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_27, updated_at 2026_12_27;)
+
+# C2 domain - July build (macOS) and Windows umpdc.dll backdoor. endswith
+# catches the a-d fallback prefixes from the agent code.
+alert dns $HOME_NET any -> any 53 (msg:"Bark&Bite - Iranian APT RandApp C2 Domain politicrand.org DNS Query 2026"; dns.query; content:"politicrand.org"; nocase; endswith; fast_pattern; flowbits:set,iranian.randapp.c2; threshold:type limit, track by_src, count 1, seconds 3600; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; classtype:command-and-control; sid:2000580; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_27, updated_at 2026_12_27;)
+
+# TLS SNI - December C2 (and fallback prefixes) over HTTPS.
+alert tls $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT RandApp DotNetAgent C2 TLS SNI politicsurvey.com 2026"; flow:to_server,established; tls.sni; content:"politicsurvey.com"; nocase; endswith; fast_pattern; threshold:type limit, track by_src, count 1, seconds 3600; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; classtype:command-and-control; sid:2000581; rev:1; priority:1; metadata:policy max-detect-ips drop, created_at 2026_12_27, updated_at 2026_12_27;)
+
+# TLS SNI - July/Windows C2 (and fallback prefixes) over HTTPS.
+alert tls $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT RandApp C2 TLS SNI politicrand.org 2026"; flow:to_server,established; tls.sni; content:"politicrand.org"; nocase; endswith; fast_pattern; threshold:type limit, track by_src, count 1, seconds 3600; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; classtype:command-and-control; sid:2000582; rev:1; priority:1; metadata:policy max-detect-ips drop, created_at 2026_12_27, updated_at 2026_12_27;)
+
+# TLS SNI - lure/staging infrastructure (fake Cloudflare check, payload
+# downloads on 443/3443/7443).
+alert tls $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT RandApp Lure Infrastructure TLS SNI 2026"; flow:to_server,established; tls.sni; content:"atlanticcouncil"; nocase; pcre:"/(atlanticcouncil\.(co|live)|cbsnews\.date)$/i"; threshold:type limit, track by_src, count 1, seconds 3600; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; classtype:trojan-activity; sid:2000583; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_27, updated_at 2026_12_27;)
+
+# Known active lure/C2 hosting as of 2026-12. IOC rule - expires on rotation.
+# 77.239.120.155 = meet.atlanticcouncil.co/.live; 95.164.93.127 = cbsnews.date
+# + politicrand.org; 89.117.0.134 = politicsurvey.com (shared hosting - kept
+# at default priority for that reason). Historical 194.0.206.18 and parking
+# IP 185.53.179.146 deliberately excluded (FP risk).
+alert ip $HOME_NET any -> [77.239.120.155,95.164.93.127,89.117.0.134] any (msg:"Bark&Bite - Iranian APT RandApp Known Infrastructure IP Outbound 2026"; threshold:type limit, track by_src, count 1, seconds 1800; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; classtype:command-and-control; sid:2000584; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_27, updated_at 2026_12_27;)
+
+# Behavioral - DotNetAgent macOS C2 path scheme /edr/pathG|C|D|U/<host-id>.
+# Survives domain rotation (agent builds base URL as https://<prefix><domain>/edr).
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT RandApp DotNetAgent C2 Beacon /edr/pathX 2026"; flow:to_server,established; http.uri; content:"/edr/path"; fast_pattern; pcre:"/\/edr\/path[GCDU]\//U"; threshold:type limit, track by_src, count 1, seconds 600; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; classtype:command-and-control; sid:2000585; rev:1; priority:1; metadata:policy max-detect-ips drop, created_at 2026_12_27, updated_at 2026_12_27;)
+
+# Behavioral - Windows umpdc.dll C2 path scheme /scf/api/{relay,str,dtf,ut_cf}/.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT RandApp umpdc.dll C2 Beacon /scf/api/ 2026"; flow:to_server,established; http.uri; content:"/scf/api/"; fast_pattern; pcre:"/\/scf\/api\/(relay|str|dtf|ut_cf)\//U"; threshold:type limit, track by_src, count 1, seconds 600; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; classtype:command-and-control; sid:2000586; rev:1; priority:1; metadata:policy max-detect-ips drop, created_at 2026_12_27, updated_at 2026_12_27;)
+
+# Behavioral - install/verification callbacks: /isvfied/ (lure verification,
+# port 7443), /setvfied/mac, /vfffv/setvfied/win. "vfied" token is unique to
+# this operator across both lure and C2 domains.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT RandApp Install Callback vfied URI 2026"; flow:to_server,established; http.uri; content:"vfied"; fast_pattern; pcre:"/\/(is|set)vfied(\/|$)/U"; threshold:type limit, track by_src, count 1, seconds 600; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; classtype:trojan-activity; sid:2000587; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_27, updated_at 2026_12_27;)
+
+# Behavioral - DotNetAgent macOS beacon User-Agent carries an impossible
+# Gecko version pair (rv:109.0 with Firefox/120.0 - stock Firefox always
+# matches rv: and Firefox/ versions). Hardcoded in the agent.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT RandApp DotNetAgent Mismatched Firefox UA rv109 FF120 2026"; flow:to_server,established; http.user_agent; content:"rv|3a|109.0) Gecko/20100101 Firefox/120.0"; fast_pattern; threshold:type limit, track by_src, count 1, seconds 600; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; classtype:command-and-control; sid:2000588; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_27, updated_at 2026_12_27;)
+
+# Behavioral - Windows umpdc.dll truncated Chrome User-Agent: exactly
+# "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" (60 bytes,
+# no KHTML/Chrome/Safari tail). bsize pins the exact hardcoded value.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT RandApp umpdc.dll Truncated Chrome UA 2026"; flow:to_server,established; http.user_agent; content:"Mozilla/5.0 (Windows NT 10.0|3b| Win64|3b| x64) AppleWebKit/537.36"; bsize:60; fast_pattern; threshold:type limit, track by_src, count 1, seconds 600; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; classtype:command-and-control; sid:2000589; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_27, updated_at 2026_12_27;)
+
+# RandApp universal Mach-O download (/RandApp on the Atlantic Council portal,
+# /tgv/RandApp on cbsnews.date). ClickFix curl stage.
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite - Iranian APT RandApp macOS Payload Download URI 2026"; flow:to_server,established; http.uri; content:"/RandApp"; nocase; endswith; fast_pattern; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; classtype:trojan-activity; sid:2000590; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_27, updated_at 2026_12_27;)

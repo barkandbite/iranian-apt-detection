@@ -234,3 +234,28 @@
 ### Defense Evasion
 - **T1574.002 - DLL Side-Loading**: Wazuh 101528 (WinDirStat.exe loading trojanized uxtheme.dll from non-system path)
 - **T1036.005 - Match Legitimate Name or Location**: Wazuh 101529 (execution from C:\ProgramData\WinDir\ masquerade directory), SID 2000553 (google.com.hospitalinstallation.com visual-obfuscation subdomain)
+
+---
+
+## December 2026 Additions — RandApp / DotNetAgent / umpdc.dll Campaign (Iru)
+
+### Initial Access / Execution
+- **T1566.002 - Spearphishing Link**: SIDs 2000576-2000578, 2000583 (fake Atlantic Council meeting portals and CBS News lookalike lure domains)
+- **T1204.004 - User Execution: Malicious Copy and Paste**: SID 2000587 (ClickFix verification/install callbacks /isvfied/ and /setvfied/), Wazuh 101551 (t.ps1 stager)
+- **T1059.001 - PowerShell**: Wazuh 101551
+- **T1059.004 - Unix Shell**: DotNetAgent task type `c` runs via /bin/bash -c (network side covered by SID 2000585 beacon)
+
+### Persistence
+- **T1543.001 - Launch Agent**: Wazuh 101545-101547 (com.updatechecker.myrandapp, StartInterval 300)
+- **T1546.015 - Component Object Model Hijacking**: Wazuh 101549 (CLSID {58FB76B9-AC85-4E55-AC04-427593B1D060} InprocServer32 → comdll.dll)
+- **T1053.005 - Scheduled Task**: Wazuh 101550 ("Check System Updates" every 5 minutes)
+
+### Defense Evasion
+- **T1036.005 - Match Legitimate Name or Location**: Wazuh 101546, 101548, 101552 (updatecheckerApp masquerade, ProgramData drops, relocated DataExchangeHost.exe)
+- **T1574.002 - DLL Side-Loading**: Wazuh 101552 (DataExchangeHost.exe beside umpdc.dll, suspected)
+
+### Command and Control
+- **T1071.001 - Web Protocols**: SIDs 2000579-2000582, 2000585-2000586, 2000588-2000589 (politicsurvey.com/politicrand.org C2, /edr/pathX and /scf/api/ path schemes, hardcoded mismatched-Firefox and truncated-Chrome User-Agents)
+- **T1008 - Fallback Channels**: SIDs 2000579-2000580 endswith matches cover the coded a-d prefix fallback domains
+- **T1105 - Ingress Tool Transfer**: SID 2000590 (/RandApp Mach-O download), Wazuh 101548
+- **T1041 - Exfiltration Over C2 Channel**: SID 2000586 (/scf/api/ut_cf/ upload path), SID 2000585 (/edr/pathU/)

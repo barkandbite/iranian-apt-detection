@@ -19,6 +19,7 @@ iranian-apt-detection/
 │   ├── 0922-iranian-apt-august2026-ics-indicators.xml # August 2026 ICS host indicators (CyberAv3ngers)
 │   ├── 0923-iranian-apt-august2026-host-indicators.xml # August 2026 host indicators (Olalampo)
 │   ├── 0924-iranian-apt-august2026-rustywater.xml    # August 2026 RustyWater host indicators
+│   ├── 0925-iranian-apt-december2026-randapp.xml     # December 2026 RandApp/DotNetAgent host indicators
 │   └── README.md                                     # Wazuh rules documentation
 │
 ├── configurations/
@@ -99,8 +100,9 @@ iranian-apt-detection/
 - **101534-101535**: CyberAv3ngers ICS host indicators — Schneider project-file access, Siemens S7 binary path (0922)
 - **101536-101539**: MuddyWater Olalampo host indicators — CHAR, GhostFetch, service masquerade, FMAPP.dll SOCKS5 (0923)
 - **101540-101544**: MuddyWater RustyWater host indicators — Rust agent binary drop, service persistence, Templates state artifacts (0924)
+- **101545-101552**: RandApp/DotNetAgent host indicators — LaunchAgent persistence, ProgramData drops, COM hijack CLSID, "Check System Updates" task, t.ps1 ClickFix stager (0925)
 
-### Suricata SID Ranges (1000039-2000561)
+### Suricata SID Ranges (1000039-2000590)
 - **1000039-2000014**: CVE exploitation signatures
 - **2000015-2000030**: C2 infrastructure, post-exploitation, exfiltration
 - **2000031-2000050**: Reconnaissance, web shells, ICS/SCADA, correlation
@@ -129,6 +131,9 @@ iranian-apt-detection/
 - **2000538-2000549**: Screening Serpens (UNC1549) MiniUpdate + MiniJunk V2 Azure C2 (Unit 42)
 - **2000550-2000552**: CVE-2025-34291 Langflow CORS bypass + RCE (CISA KEV, MuddyWater)
 - **2000553-2000561**: Cavern Manticore modular C2 framework — domains, X-User-token beacon, x-db-* SQL module headers, cac.aspx webshell, /socket WebSocket (Check Point July 2026)
+- **2000562-2000572**: August 2026 backlog consolidation — Cavern HollowGraph Graph-API C2, CyberAv3ngers Schneider UMAS / Siemens S7comm, MuddyWater Olalampo (GhostBackDoor, HTTP_VIP, PatchAgent)
+- **2000573-2000575**: MuddyWater RustyWater behavioral (/rw/ paths, reqwest UA, X-Rw-Id header)
+- **2000576-2000590**: RandApp/DotNetAgent/umpdc.dll campaign — lure/C2 domains + IPs, /edr/pathX and /scf/api/ beacon schemes, vfied callbacks, hardcoded UA anomalies (Iru Dec 2026)
 
 ## File Naming Conventions
 
