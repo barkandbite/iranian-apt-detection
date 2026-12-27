@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.9.1] - 2026-12-27
+
+### Added — MuddyWater Atera RMM-abuse campaign (SID 2000671-2000672, Wazuh 101609-101611)
+
+Salvaged from stray PR #97 (which re-branched from the frozen pre-v5.x main
+and allocated SIDs 2000576-2000578 / Wazuh 101545-101547 already used by the
+consolidation line; re-numbered here). ThreatLinqs TL-2026-7036 (IOCs updated
+2026-11-28): MuddyWater delivers legitimate Atera Agent MSI installers via
+file-hosting links (Egnyte victim-themed subdomains, Onehub, filetransfer.io,
+freeupload.store, sync.com) and enrolls victims into attacker-controlled
+free-trial Atera tenants — no bespoke C2.
+
+- **SID 2000671** — freeupload.store payload-host TLS SNI
+- **SID 2000672** — Atera MSI fetch from the campaign's file-hosting services
+- PR #97's third rule (.atera.com SNI) dropped as a duplicate of existing
+  SID 2000260/2000353
+- **Wazuh 101609-101611** (new `0937` file) — msiexec Atera install,
+  AteraAgent service creation, Atera agent spawning shells
+- `test_rule_count` 547 → 549
+
+### Repository maintenance — stale-PR consolidation merged to main
+
+The v5.9.0 consolidation line (PR #94, superseding #51-#93) was merged to
+main, ending four months of main being frozen at v4.0.25 while daily
+sessions stacked drafts. Post-tip strays #95 (Blinder Tunnel — already in
+line as v5.3.0/v5.4.0), #96 and #98 (RandApp — already in line as v5.9.0)
+closed as superseded; #97 salvaged into this release.
+
+
 ## [5.9.0] - 2026-12-21
 
 RandApp campaign coverage plus a lint-convention cleanup of the v5.8.0
