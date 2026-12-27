@@ -31,6 +31,7 @@ iranian-apt-detection/
 │   ├── 0934-iranian-apt-november2026-simplehelp-campaign.xml # Nov 2026 SimpleHelp tax-lure campaign
 │   ├── 0935-iranian-apt-december2026-volantmanticore.xml # Dec 2026 Volant Manticore host indicators
 │   ├── 0936-iranian-apt-december2026-randapp.xml # Dec 2026 RandApp/DotNetAgent/umpdc host indicators
+│   ├── 0937-iranian-apt-december2026-atera.xml   # Dec 2026 MuddyWater Atera RMM-abuse host indicators
 │   └── README.md                                     # Wazuh rules documentation
 │
 ├── configurations/
@@ -124,6 +125,7 @@ iranian-apt-detection/
 - **101596**: DarkBlinders StarkMeet install directory (0933 annex)
 - **101597-101601**: Volant Manticore host indicators — KuboShell MAC-named output, Homa/VBA output artifacts, AccessVBOM tamper, Install-Remotely.ps1 RMM staging (0935)
 - **101602-101608**: RandApp campaign host indicators — DotNetAgent LaunchAgent/binary on macOS, umpdc.dll/comdll.dll ProgramData drops, COM-hijack CLSID, "Check System Updates" task, ClickFix t.ps1 stager (0936)
+- **101609-101611**: MuddyWater Atera RMM-abuse host indicators — msiexec Atera install, AteraAgent service, Atera-spawned shells (0937)
 
 ### Suricata SID Ranges (1000039-2000670)
 - **1000039-2000014**: CVE exploitation signatures
@@ -156,6 +158,7 @@ iranian-apt-detection/
 - **2000553-2000561**: Cavern Manticore modular C2 framework — domains, X-User-token beacon, x-db-* SQL module headers, cac.aspx webshell, /socket WebSocket (Check Point July 2026)
 - **2000562-2000657**: v4.0.23–v5.8.0 additions — see CHANGELOG (Volant Manticore, HEAVYGRAM, Danfoss AK-SM 800A ICS, SimpleHelp tax-lure, DarkBlinders, Olalampo, Blinder Tunnel, Prince of Persia rebuild, Infy Foudre DGA delta)
 - **2000658-2000670**: RandApp campaign — fake CBS News/Atlantic Council ClickFix lures, DotNetAgent macOS + umpdc.dll Windows backdoors (Iru Dec 2026, v5.9.0)
+- **2000671-2000672**: MuddyWater Atera RMM-abuse campaign — freeupload.store payload host, Atera MSI fetch from campaign file-hosting services (ThreatLinqs TL-2026-7036, v5.9.1)
 
 ## File Naming Conventions
 

@@ -1,7 +1,7 @@
  # Bark & Bite — Iranian APT Detection Rules (Consolidated)
 # File: iranian-apt-detection.rules
-# Version: 5.3.0
-# Last Updated: 2026-11-02
+# Version: 5.9.1
+# Last Updated: 2026-12-27
 # Credit: Bark & Bite Security
 # License: MIT
 # Repository: https://github.com/barkandbite/iranian-apt-detection
@@ -2490,3 +2490,23 @@ alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite IRANIAN-APT umpdc 
 # Static 'xyt' cookie sent on umpdc poll/shell-result requests (whole Cookie
 # header is exactly 'xyt' - no name=value structure).
 alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite IRANIAN-APT umpdc Static xyt Cookie C2 Marker 2026"; flow:established,to_server; http.cookie; content:"xyt"; startswith; endswith; fast_pattern; reference:url,iru.com/blog/randapp-iranian-espionage-campaign; reference:url,attack.mitre.org/techniques/T1071/001/; classtype:command-and-control; sid:2000670; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_21, updated_at 2026_12_21;)
+
+# ==========================================================================
+# 2026-12-27 - MuddyWater Atera Agent RMM-as-first-stage campaign
+# (ThreatLinqs TL-2026-7036, IOCs updated 2026-11-28; continuation of the
+# HarfangLab-documented TTP). Salvaged from PR #97 (re-SIDed from
+# 2000576-2000578 onto the v5.9.0 line). Spearphishing links on file-hosting
+# services (Egnyte victim-themed subdomains, Onehub, filetransfer.io,
+# freeupload.store, sync.com) deliver Atera Agent MSI installers enrolled to
+# attacker trial accounts - no bespoke C2 needed. PR #97's third rule
+# (.atera.com SNI) was dropped as a duplicate of existing SID 2000260/2000353.
+# Host-side pairing: Wazuh 101609-101611 (0937).
+# ==========================================================================
+
+# freeupload.store is a low-reputation host rarely seen in enterprise
+# traffic - strong signal on SNI alone.
+alert tls $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite IRANIAN-APT MuddyWater Payload Host freeupload.store TLS SNI 2026"; flow:to_server,established; tls.sni; content:"freeupload.store"; fast_pattern; threshold:type limit, track by_src, count 1, seconds 3600; reference:url,harfanglab.io/insidethelab/muddywater-rmm-campaign/; reference:url,attack.mitre.org/techniques/T1566.002/; classtype:trojan-activity; sid:2000671; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_26, updated_at 2026_12_27;)
+
+# MSI fetch from the campaign's file-hosting services (plaintext or
+# TLS-terminated HTTP visibility required).
+alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Bark&Bite IRANIAN-APT MuddyWater Atera MSI Fetch From Campaign File-Hosting Service 2026"; flow:to_server,established; http.uri; content:".msi"; fast_pattern; nocase; http.host; pcre:"/(?:egnyte\.com|onehub\.com|filetransfer\.io|freeupload\.store|sync\.com)$/i"; threshold:type limit, track by_src, count 1, seconds 3600; reference:url,harfanglab.io/insidethelab/muddywater-rmm-campaign/; reference:url,attack.mitre.org/techniques/T1105/; classtype:trojan-activity; sid:2000672; rev:1; metadata:policy max-detect-ips drop, created_at 2026_12_26, updated_at 2026_12_27;)
